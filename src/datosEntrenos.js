@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { aSegundos } from './certificado'
 import { supabase } from './supabase'
+import { locale, t } from './i18n'
 
 export const TIPOS_ENTRENO = ['Estaciones', 'Running']
 export const TRAMOS_RUNNING = 8
@@ -10,7 +11,7 @@ export const VISIBILIDADES = [
   ['amigos', 'Amigos', 'Solo quien os seguís mutuamente'],
   ['privado', 'Privado', 'Solo tú'],
 ]
-export const nombreVisibilidad = (v) => VISIBILIDADES.find(x => x[0] === v)?.[1] || ''
+export const nombreVisibilidad = (v) => t(VISIBILIDADES.find(x => x[0] === v)?.[1] || '')
 
 // {h, m, s} de las casillas → segundos (null si está vacío, NaN si no es válido)
 export function casillasASegundos(v) {
@@ -74,8 +75,8 @@ export function mejoresDeEntrenos(entrenos) {
   return marcas
 }
 
-export const formatoMetros = (m) => `${Number(m).toLocaleString('es-ES')} m`
-export const formatoKm = (m) => `${(m / 1000).toLocaleString('es-ES', { maximumFractionDigits: 2 })} km`
+export const formatoMetros = (m) => `${Number(m).toLocaleString(locale())} m`
+export const formatoKm = (m) => `${(m / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })} km`
 
 // Seguir: si yo le sigo y si él me sigue (amigos = los dos). Los contadores no se muestran.
 export function useSeguir(yoId, otroId) {

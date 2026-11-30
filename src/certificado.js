@@ -1,6 +1,7 @@
 // Lectura y comprobación del certificado de resultado (PDF o imagen).
 // Todo se hace en el navegador: PDF con pdf.js, imágenes con OCR (tesseract.js).
 // Las librerías se cargan solo cuando alguien sube un certificado.
+import { t } from './i18n'
 
 async function textoDePdf(archivo) {
   const pdfjs = await import('pdfjs-dist')
@@ -106,16 +107,16 @@ export function comprobarCertificado(texto, nombreCompleto, tiempoDeclarado) {
   const tiempoTotal = tiempoTotalDe(texto)
 
   if (!contieneNombre(texto, nombreCompleto)) {
-    return { ok: false, motivo: 'Tu nombre completo no aparece en el certificado. Escríbelo tal y como sale en él.', tiempoTotal }
+    return { ok: false, codigo: 'nombre', motivo: t('Tu nombre completo no aparece en el certificado. Escríbelo tal y como sale en él.'), tiempoTotal }
   }
   if (!tiempoTotal) {
-    return { ok: false, motivo: 'No hemos encontrado ningún tiempo en el certificado. Prueba con un archivo más nítido.', tiempoTotal }
+    return { ok: false, motivo: t('No hemos encontrado ningún tiempo en el certificado. Prueba con un archivo más nítido.'), tiempoTotal }
   }
   if (tiempoDeclarado) {
     const declarado = aSegundos(tiempoDeclarado)
-    if (declarado === null) return { ok: false, motivo: 'Escribe el tiempo con el formato 1:12:30.', tiempoTotal }
+    if (declarado === null) return { ok: false, motivo: t('Escribe el tiempo con el formato 1:12:30.'), tiempoTotal }
     if (declarado !== tiempoTotal) {
-      return { ok: false, motivo: `El tiempo del certificado es ${formatoTiempo(tiempoTotal)}, no ${tiempoDeclarado}.`, tiempoTotal }
+      return { ok: false, motivo: t('El tiempo del certificado es {a}, no {b}.', { a: formatoTiempo(tiempoTotal), b: tiempoDeclarado }), tiempoTotal }
     }
   }
   return { ok: true, motivo: '', tiempoTotal }

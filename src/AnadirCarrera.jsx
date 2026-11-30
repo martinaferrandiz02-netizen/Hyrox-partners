@@ -8,6 +8,7 @@ import { ESTACIONES, guardarResultado } from './resultados'
 import { SelectorCarrera } from './Carreras'
 import { TiempoInput } from './TiempoInput'
 import { Volver } from './Volver'
+import { t } from './i18n'
 
 const TIPOS = ['application/pdf', 'image/png', 'image/jpeg']
 
@@ -39,30 +40,30 @@ export function AnadirCarrera({ perfil, setPerfil, cerrar, sugerida = null, titu
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f) return
-    if (!TIPOS.includes(f.type)) { setEstado('El certificado tiene que ser PDF, PNG o JPG.'); return }
-    if (f.size > 10 * 1024 * 1024) { setEstado('El certificado pesa más de 10 MB.'); return }
+    if (!TIPOS.includes(f.type)) { setEstado(t('El certificado tiene que ser PDF, PNG o JPG.')); return }
+    if (f.size > 10 * 1024 * 1024) { setEstado(t('El certificado pesa más de 10 MB.')); return }
     setEstado(''); setArchivo(f); setTexto(null); setManual(false); setLeyendo(true)
     try {
-      const t = await leerCertificado(f)
-      setTexto(t)
-      if (!comprobarCertificado(t, nombreCompleto, '').tiempoTotal) setManual(true)
-      const n = atletasEnCertificado(t)
+      const leido = await leerCertificado(f)
+      setTexto(leido)
+      if (!comprobarCertificado(leido, nombreCompleto, '').tiempoTotal) setManual(true)
+      const n = atletasEnCertificado(leido)
       if (n) setDivision(n === 1 ? 'Individual' : 'Doubles')
     } catch (err) {
       console.error('leerCertificado', err)
       setManual(true)
-      setEstado('No hemos podido leer el certificado automáticamente. Escribe tu tiempo total y lo revisaremos a mano.')
+      setEstado(t('No hemos podido leer el certificado automáticamente. Escribe tu tiempo total y lo revisaremos a mano.'))
     }
     setLeyendo(false)
   }
 
   const guardar = async () => {
-    if (!archivo) { setEstado('Sube el certificado.'); return }
-    if (!elegida) { setEstado('Elige qué carrera era.'); return }
+    if (!archivo) { setEstado(t('Sube el certificado.')); return }
+    if (!elegida) { setEstado(t('Elige qué carrera era.')); return }
     const segManual = manual ? casillasASegundos(tiempoManual) : null
-    if (manual && !(segManual > 0)) { setEstado('Escribe tu tiempo total (horas, minutos y segundos).'); return }
-    if (!manual && !comprobacion?.ok) { setEstado(comprobacion?.motivo || 'Sube el certificado.'); return }
-    setGuardando(true); setEstado('Guardando…')
+    if (manual && !(segManual > 0)) { setEstado(t('Escribe tu tiempo total (horas, minutos y segundos).')); return }
+    if (!manual && !comprobacion?.ok) { setEstado(comprobacion?.motivo || t('Sube el certificado.')); return }
+    setGuardando(true); setEstado(t('Guardando…'))
     if (nombreCompleto !== (perfil.nombre_completo || '')) {
       const { data } = await supabase.from('profiles').update({ nombre_completo: nombreCompleto }).eq('id', perfil.id).select().single()
       if (data) setPerfil(data)
@@ -89,52 +90,52 @@ export function AnadirCarrera({ perfil, setPerfil, cerrar, sugerida = null, titu
     cerrar()
   }
 
-  const nombreNoCoincide = comprobacion && !comprobacion.ok && /nombre/i.test(comprobacion.motivo || '')
+  const nombreNoCoincide = comprobacion && !comprobacion.ok && comprobacion.codigo === 'nombre'
 
   return (
     <div className="screen">
-      {textoCerrar ? <div className="topbar"><span /><button className="link-btn saltar" onClick={cerrar}>{textoCerrar}</button></div> : <Volver onClick={cerrar} />}
-      <div className="screen-title">{titulo}</div>
-      <div className="screen-sub">{subtitulo}</div>
+      {textoCerrar ? <div className="topbar"><span /><button className="link-btn saltar" onClick={cerrar}>{t(textoCerrar)}</button></div> : <Volver onClick={cerrar} />}
+      <div className="screen-title">{t(titulo)}</div>
+      <div className="screen-sub">{t(subtitulo)}</div>
       <div className="perfil-form">
         {/* 1. Certificado */}
         <div className="form-grupo">
-          <div className="filtro-titulo">1 · Certificado <span className="opcional">(PDF, PNG o JPG)</span></div>
+          <div className="filtro-titulo">1 · {t('Certificado')} <span className="opcional">{t('(PDF, PNG o JPG)')}</span></div>
           <label className="upload-drop">
             <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={elegir} />
             {archivo ? <FileCheck size={26} strokeWidth={1.5} /> : <Upload size={26} strokeWidth={1.5} />}
-            {archivo ? archivo.name : 'Sube el certificado que descargas de la web de resultados'}
+            {archivo ? archivo.name : t('Sube el certificado que descargas de la web de resultados')}
           </label>
         </div>
 
-        {leyendo && <div className="cert-estado">Leyendo el certificado…</div>}
+        {leyendo && <div className="cert-estado">{t('Leyendo el certificado…')}</div>}
         {!leyendo && nombreNoCoincide && (
           <div className="aviso-nombre">
-            <strong>Tu nombre no aparece en este certificado</strong>
-            <span>Para verificar la carrera, el certificado tiene que incluir el nombre de tu cuenta: <b>{nombreCompleto}</b>. Solo puedes subir carreras en las que hayas competido tú. Si en el certificado tu nombre está escrito de otra forma, cámbialo en Editar perfil y vuelve a subirlo.</span>
+            <strong>{t('Tu nombre no aparece en este certificado')}</strong>
+            <span>{t('Para verificar la carrera, el certificado tiene que incluir el nombre de tu cuenta:')} <b>{nombreCompleto}</b>. {t('Solo puedes subir carreras en las que hayas competido tú. Si en el certificado tu nombre está escrito de otra forma, cámbialo en Editar perfil y vuelve a subirlo.')}</span>
           </div>
         )}
         {!leyendo && !manual && comprobacion && !nombreNoCoincide && !comprobacion.ok && <div className="cert-estado error">{comprobacion.motivo}</div>}
         {!leyendo && !manual && comprobacion?.ok && (
           <div className="lectura">
-            <div className="lectura-total"><span>{nombreCompleto} · tiempo total</span><strong>{formatoTiempo(total)}</strong></div>
+            <div className="lectura-total"><span>{nombreCompleto} · {t('tiempo total')}</span><strong>{formatoTiempo(total)}</strong></div>
             <div className="lectura-parciales">
-              {parciales.Running && <div><span>Carrera a pie (8 km)</span><strong>{formatoParcial(parciales.Running)}</strong></div>}
+              {parciales.Running && <div><span>{t('Carrera a pie (8 km)')}</span><strong>{formatoParcial(parciales.Running)}</strong></div>}
               {ESTACIONES.filter(e => parciales[e]).map(e => <div key={e}><span>{e}</span><strong>{formatoParcial(parciales[e])}</strong></div>)}
             </div>
           </div>
         )}
         {!leyendo && manual && (
           <div className="form-grupo">
-            <div className="filtro-titulo">Tiempo total <span className="opcional">(lo revisaremos a mano)</span></div>
-            <TiempoInput horas etiqueta="Tiempo total" valor={tiempoManual} onChange={setTiempoManual} />
+            <div className="filtro-titulo">{t('Tiempo total')} <span className="opcional">{t('(lo revisaremos a mano)')}</span></div>
+            <TiempoInput horas etiqueta={t('Tiempo total')} valor={tiempoManual} onChange={setTiempoManual} />
           </div>
         )}
 
         {/* 2. Qué carrera era */}
         {listo && (
           <div className="form-grupo">
-            <div className="filtro-titulo">2 · ¿Qué carrera era?</div>
+            <div className="filtro-titulo">2 · {t('¿Qué carrera era?')}</div>
             <SelectorCarrera cuando="pasadas" elegida={elegida} onElegir={setElegida} sugeridas={sugeridas} />
           </div>
         )}
@@ -143,25 +144,25 @@ export function AnadirCarrera({ perfil, setPerfil, cerrar, sugerida = null, titu
         {listo && elegida && (
           <>
             <div className="form-grupo">
-              <div className="filtro-titulo">3 · División y categoría</div>
-              <div className="chips">{['Individual', 'Doubles', 'Doubles mixto'].map(o => <button type="button" key={o} className={division === o ? 'chip active' : 'chip'} onClick={() => setDivision(o)}>{o}</button>)}</div>
+              <div className="filtro-titulo">3 · {t('División y categoría')}</div>
+              <div className="chips">{['Individual', 'Doubles', 'Doubles mixto'].map(o => <button type="button" key={o} className={division === o ? 'chip active' : 'chip'} onClick={() => setDivision(o)}>{t(o)}</button>)}</div>
               <div className="chips" style={{ marginTop: 8 }}>{['Open', 'Pro'].map(o => <button type="button" key={o} className={categoria === o ? 'chip active' : 'chip'} onClick={() => setCategoria(o)}>{o}</button>)}</div>
             </div>
             <div className="form-grupo">
-              <div className="filtro-titulo">¿Quién ve esta carrera?</div>
+              <div className="filtro-titulo">{t('¿Quién ve esta carrera?')}</div>
               <div className="chips">
-                <button type="button" className={visibilidad === 'publico' ? 'chip active' : 'chip'} onClick={() => setVisibilidad('publico')}><Globe size={13} /> Pública</button>
-                <button type="button" className={visibilidad === 'privado' ? 'chip active' : 'chip'} onClick={() => setVisibilidad('privado')}><Lock size={13} /> Solo yo</button>
+                <button type="button" className={visibilidad === 'publico' ? 'chip active' : 'chip'} onClick={() => setVisibilidad('publico')}><Globe size={13} /> {t('Pública')}</button>
+                <button type="button" className={visibilidad === 'privado' ? 'chip active' : 'chip'} onClick={() => setVisibilidad('privado')}><Lock size={13} /> {t('Solo yo')}</button>
               </div>
-              <span className="ayuda">Tu mejor tiempo verificado se muestra siempre en tu perfil y en el ranking. El certificado es privado: los demás ven tus tiempos, nunca el documento.</span>
-              {division !== 'Individual' && <span className="ayuda">Tu certificado incluye el nombre de tu pareja. Al guardarlo confirmas que sabe que lo compartes con Pairx solo para verificar la carrera.</span>}
+              <span className="ayuda">{t('Tu mejor tiempo verificado se muestra siempre en tu perfil y en el ranking. El certificado es privado: los demás ven tus tiempos, nunca el documento.')}</span>
+              {division !== 'Individual' && <span className="ayuda">{t('Tu certificado incluye el nombre de tu pareja. Al guardarlo confirmas que sabe que lo compartes con Pairx solo para verificar la carrera.')}</span>}
             </div>
           </>
         )}
 
         {estado && <div className="acceso-estado">{estado}</div>}
         {listo && elegida && (
-          <button className="btn-match btn-block" disabled={guardando} onClick={guardar}>{guardando ? 'Guardando…' : 'Guardar carrera'}</button>
+          <button className="btn-match btn-block" disabled={guardando} onClick={guardar}>{guardando ? t('Guardando…') : t('Guardar carrera')}</button>
         )}
       </div>
     </div>

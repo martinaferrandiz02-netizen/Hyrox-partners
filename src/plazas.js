@@ -1,6 +1,7 @@
 // Plazas disponibles guardadas en Supabase, con avisos en tiempo real
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { locale } from './i18n'
 
 export function usePlazas() {
   const [plazas, setPlazas] = useState([])
@@ -44,5 +45,5 @@ export async function retirarPlaza(id) {
 }
 
 export function fechaCorta(iso) {
-  return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }

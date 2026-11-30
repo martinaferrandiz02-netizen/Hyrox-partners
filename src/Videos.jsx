@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { Camera, Eye, Images, Play } from 'lucide-react'
 import { crearMiniatura } from './miniatura'
+import { t } from './i18n'
 
 // Las 8 estaciones en orden de carrera
 const EJERCICIOS = [
@@ -67,7 +68,7 @@ function VideoCard({ v, onVista, onBorrar }) {
       {reproduciendo ? (
         <video src={v.url} controls autoPlay playsInline onPlay={alReproducir} />
       ) : (
-        <button className="video-portada" onClick={() => setReproduciendo(true)} aria-label={`Reproducir ${v.ejercicio}`}>
+        <button className="video-portada" onClick={() => setReproduciendo(true)} aria-label={t('Reproducir {ejercicio}', { ejercicio: v.ejercicio })}>
           {v.poster_url
             ? <img src={v.poster_url} alt="" loading="lazy" />
             : <video src={`${v.url}#t=1`} muted playsInline preload="metadata" tabIndex={-1} />}
@@ -80,7 +81,7 @@ function VideoCard({ v, onVista, onBorrar }) {
       )}
       <div className="video-views">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Eye size={14} /> {formatoVistas(v.visualizaciones || 0)}</span>
-        {onBorrar && <button className="video-borrar" onClick={() => onBorrar(v)}>Borrar</button>}
+        {onBorrar && <button className="video-borrar" onClick={() => onBorrar(v)}>{t('Borrar')}</button>}
       </div>
     </div>
   )
@@ -93,11 +94,11 @@ export function VideosDe({ userId, nombre }) {
     setVideos(prev => prev.map(x => x.id === id ? { ...x, visualizaciones: total } : x))
   return (
     <div className="videos-block">
-      <div className="section-label">Su técnica</div>
+      <div className="section-label">{t('Su técnica')}</div>
       {cargando ? (
-        <div className="video-empty">Cargando vídeos…</div>
+        <div className="video-empty">{t('Cargando vídeos…')}</div>
       ) : videos.length === 0 ? (
-        <div className="video-empty">{nombre.split(' ')[0]} todavía no ha subido vídeos.</div>
+        <div className="video-empty">{t('{nombre} todavía no ha subido vídeos.', { nombre: nombre.split(' ')[0] })}</div>
       ) : (
         EJERCICIOS.filter(ej => videos.some(v => v.ejercicio === ej.nombre)).map(ej => (
           <div className="estacion" key={ej.nombre}>
@@ -129,18 +130,18 @@ function Estacion({ ej, numero, videos, userId, onSubido, onVista, onBorrar }) {
   const elegir = (e) => {
     const f = e.target.files?.[0]
     if (!f) return
-    if (f.size > MAX_MB * 1024 * 1024) { setEstado(`El vídeo pesa más de ${MAX_MB} MB. Prueba con un clip más corto.`); return }
+    if (f.size > MAX_MB * 1024 * 1024) { setEstado(t('El vídeo pesa más de {mb} MB. Prueba con un clip más corto.', { mb: MAX_MB })); return }
     setEstado('')
     setArchivo(f)
   }
 
   const subir = async () => {
     if (!archivo) return
-    setEstado('Subiendo…')
+    setEstado(t('Subiendo…'))
     const ext = (archivo.name.split('.').pop() || 'mp4').toLowerCase()
     const ruta = `${userId}/${Date.now()}.${ext}`
     const { error: errSubida } = await supabase.storage.from(BUCKET).upload(ruta, archivo, { contentType: archivo.type || 'video/mp4' })
-    if (errSubida) { setEstado('No se ha podido subir el vídeo. Inténtalo de nuevo.'); return }
+    if (errSubida) { setEstado(t('No se ha podido subir el vídeo. Inténtalo de nuevo.')); return }
     const url = supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl
     // Portada: una foto del vídeo para que se vea bonito en el perfil
     let poster_url = null, poster_ruta = null
@@ -157,7 +158,7 @@ function Estacion({ ej, numero, videos, userId, onSubido, onVista, onBorrar }) {
       .insert({ user_id: userId, ejercicio: ej.nombre, tiempo: tiempo.trim() || null, url, ruta, poster_url, poster_ruta }).select().single()
     if (error) {
       await supabase.storage.from(BUCKET).remove([ruta, poster_ruta].filter(Boolean))
-      setEstado('No se ha podido guardar el vídeo. Inténtalo de nuevo.')
+      setEstado(t('No se ha podido guardar el vídeo. Inténtalo de nuevo.'))
       return
     }
     onSubido(data)
@@ -171,11 +172,11 @@ function Estacion({ ej, numero, videos, userId, onSubido, onVista, onBorrar }) {
         <span className="estacion-nombre">{ej.nombre}</span>
         {!archivo && (
           <span className="estacion-botones">
-            <label className="estacion-btn" aria-label="Grabar vídeo">
+            <label className="estacion-btn" aria-label={t('Grabar vídeo')}>
               <input ref={camara} type="file" accept="video/*" capture="environment" onChange={elegir} />
               <Camera size={18} />
             </label>
-            <label className="estacion-btn" aria-label="Subir de la galería">
+            <label className="estacion-btn" aria-label={t('Subir de la galería')}>
               <input ref={galeria} type="file" accept="video/*" onChange={elegir} />
               <Images size={18} />
             </label>
@@ -190,11 +191,11 @@ function Estacion({ ej, numero, videos, userId, onSubido, onVista, onBorrar }) {
       {archivo ? (
         <div className="estacion-subida">
           <div className="video-empty">{archivo.name}</div>
-          <input value={tiempo} onChange={e => setTiempo(e.target.value)} placeholder="Tu tiempo (opcional, ej. 4:12)" />
+          <input value={tiempo} onChange={e => setTiempo(e.target.value)} placeholder={t('Tu tiempo (opcional, ej. 4:12)')} />
           {estado && <div className="upload-status">{estado}</div>}
           <div className="upload-actions">
-            <button className="btn-secondary" onClick={reset}>Cancelar</button>
-            <button className="btn-primary" disabled={estado === 'Subiendo…'} onClick={subir}>Publicar</button>
+            <button className="btn-secondary" onClick={reset}>{t('Cancelar')}</button>
+            <button className="btn-primary" disabled={estado === t('Subiendo…')} onClick={subir}>{t('Publicar')}</button>
           </div>
         </div>
       ) : estado && <div className="upload-status">{estado}</div>}
@@ -210,7 +211,7 @@ export function MisVideos({ userId }) {
     setVideos(prev => prev.map(x => x.id === id ? { ...x, visualizaciones: total } : x))
 
   const borrar = async (v) => {
-    if (!window.confirm('¿Borrar este vídeo?')) return
+    if (!window.confirm(t('¿Borrar este vídeo?'))) return
     const { error } = await supabase.from('videos').delete().eq('id', v.id)
     if (error) return
     await supabase.storage.from(BUCKET).remove([v.ruta, v.poster_ruta].filter(Boolean))
@@ -222,11 +223,11 @@ export function MisVideos({ userId }) {
   return (
     <div className="videos-block">
       <div className="section-header">
-        <div className="section-label">Mi técnica</div>
-        <span className="estacion-detalle">{hechas}/{EJERCICIOS.length} ejercicios</span>
+        <div className="section-label">{t('Mi técnica')}</div>
+        <span className="estacion-detalle">{hechas}/{EJERCICIOS.length} {t('ejercicios')}</span>
       </div>
-      <div className="video-empty">Graba <Camera size={13} style={{ verticalAlign: -2 }} /> o sube de tu galería <Images size={13} style={{ verticalAlign: -2 }} /> tu técnica en cada ejercicio. Otros atletas la verán en tu perfil.</div>
-      {cargando ? <div className="video-empty">Cargando vídeos…</div> : EJERCICIOS.map((ej, i) => (
+      <div className="video-empty">{t('Graba')} <Camera size={13} style={{ verticalAlign: -2 }} /> {t('o sube de tu galería')} <Images size={13} style={{ verticalAlign: -2 }} /> {t('tu técnica en cada ejercicio. Otros atletas la verán en tu perfil.')}</div>
+      {cargando ? <div className="video-empty">{t('Cargando vídeos…')}</div> : EJERCICIOS.map((ej, i) => (
         <Estacion key={ej.nombre} ej={ej} numero={i + 1} userId={userId}
           videos={videos.filter(v => v.ejercicio === ej.nombre)}
           onSubido={v => setVideos(prev => [v, ...prev])}

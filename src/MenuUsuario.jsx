@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Ban, Ellipsis, Flag } from 'lucide-react'
 import { bloquear, denunciar, MOTIVOS } from './bloqueos'
+import { t } from './i18n'
 
 // Botón ⋯ con "Denunciar" y "Bloquear" para el perfil o el chat de otra persona
 export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
@@ -13,32 +14,32 @@ export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
   const nombre = persona.nombre.split(' ')[0]
 
   const hacerBloqueo = async () => {
-    if (!window.confirm(`¿Bloquear a ${persona.nombre}? No podrá escribirte ni enviarte solicitudes, y dejaréis de veros en la app. Puedes desbloquearle desde Ajustes.`)) return
+    if (!window.confirm(t('¿Bloquear a {nombre}? No podrá escribirte ni enviarte solicitudes, y dejaréis de veros en la app. Puedes desbloquearle desde Ajustes.', { nombre: persona.nombre }))) return
     if (await bloquear(yoId, persona.userId)) { setAbierto(false); onBloqueado?.() }
-    else window.alert('No se ha podido bloquear. Inténtalo de nuevo.')
+    else window.alert(t('No se ha podido bloquear. Inténtalo de nuevo.'))
   }
 
   const enviarDenuncia = async () => {
-    if (!motivo) { setEstado('Elige un motivo.'); return }
-    setEstado('Enviando…')
+    if (!motivo) { setEstado(t('Elige un motivo.')); return }
+    setEstado(t('Enviando…'))
     const ok = await denunciar(yoId, persona.userId, motivo, detalle, contexto)
-    if (!ok) { setEstado('No se ha podido enviar. Inténtalo de nuevo.'); return }
+    if (!ok) { setEstado(t('No se ha podido enviar. Inténtalo de nuevo.')); return }
     if (tambienBloquear) await bloquear(yoId, persona.userId)
     setDenunciando(false); setAbierto(false)
-    window.alert('Gracias. Hemos recibido tu denuncia y la revisaremos.')
+    window.alert(t('Gracias. Hemos recibido tu denuncia y la revisaremos.'))
     if (tambienBloquear) onBloqueado?.()
   }
 
   return (
     <>
-      <button className="menu-usuario-btn" onClick={() => setAbierto(true)} aria-label="Más opciones"><Ellipsis size={20} /></button>
+      <button className="menu-usuario-btn" onClick={() => setAbierto(true)} aria-label={t('Más opciones')}><Ellipsis size={20} /></button>
 
       {abierto && !denunciando && (
         <div className="hoja-fondo" onClick={() => setAbierto(false)}>
           <div className="hoja" onClick={e => e.stopPropagation()}>
-            <button className="hoja-opcion" onClick={() => { setDenunciando(true); setEstado('') }}><Flag size={18} /> Denunciar a {nombre}</button>
-            <button className="hoja-opcion peligro" onClick={hacerBloqueo}><Ban size={18} /> Bloquear a {nombre}</button>
-            <button className="hoja-opcion cancelar" onClick={() => setAbierto(false)}>Cancelar</button>
+            <button className="hoja-opcion" onClick={() => { setDenunciando(true); setEstado('') }}><Flag size={18} /> {t('Denunciar a {nombre}', { nombre })}</button>
+            <button className="hoja-opcion peligro" onClick={hacerBloqueo}><Ban size={18} /> {t('Bloquear a {nombre}', { nombre })}</button>
+            <button className="hoja-opcion cancelar" onClick={() => setAbierto(false)}>{t('Cancelar')}</button>
           </div>
         </div>
       )}
@@ -46,19 +47,19 @@ export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
       {denunciando && (
         <div className="hoja-fondo" onClick={() => setDenunciando(false)}>
           <div className="hoja" onClick={e => e.stopPropagation()}>
-            <div className="hoja-titulo">Denunciar a {persona.nombre}</div>
-            <div className="hoja-sub">Tu denuncia es anónima: {nombre} no sabrá quién la ha hecho.</div>
+            <div className="hoja-titulo">{t('Denunciar a {nombre}', { nombre: persona.nombre })}</div>
+            <div className="hoja-sub">{t('Tu denuncia es anónima: {nombre} no sabrá quién la ha hecho.', { nombre })}</div>
             <div className="chips" style={{ margin: '8px 0' }}>
-              {MOTIVOS.map(m => <button key={m} className={motivo === m ? 'chip active' : 'chip'} onClick={() => setMotivo(m)}>{m}</button>)}
+              {MOTIVOS.map(m => <button key={m} className={motivo === m ? 'chip active' : 'chip'} onClick={() => setMotivo(m)}>{t(m)}</button>)}
             </div>
-            <textarea className="hoja-texto" value={detalle} onChange={e => setDetalle(e.target.value)} placeholder="Cuéntanos qué ha pasado (opcional)" maxLength={1000} />
+            <textarea className="hoja-texto" value={detalle} onChange={e => setDetalle(e.target.value)} placeholder={t('Cuéntanos qué ha pasado (opcional)')} maxLength={1000} />
             <label className="hoja-check">
-              <input type="checkbox" checked={tambienBloquear} onChange={e => setTambienBloquear(e.target.checked)} /> Bloquear también a {nombre}
+              <input type="checkbox" checked={tambienBloquear} onChange={e => setTambienBloquear(e.target.checked)} /> {t('Bloquear también a {nombre}', { nombre })}
             </label>
             {estado && <div className="acceso-estado">{estado}</div>}
             <div className="upload-actions">
-              <button className="btn-secondary" onClick={() => setDenunciando(false)}>Cancelar</button>
-              <button className="btn-peligro" onClick={enviarDenuncia}>Enviar denuncia</button>
+              <button className="btn-secondary" onClick={() => setDenunciando(false)}>{t('Cancelar')}</button>
+              <button className="btn-peligro" onClick={enviarDenuncia}>{t('Enviar denuncia')}</button>
             </div>
           </div>
         </div>

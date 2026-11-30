@@ -577,3 +577,8 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .suspendida p { color: var(--sub); line-height: 1.5; margin: 0; }
 .mod-tiempo { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--accent); }
 .mod-acciones a.btn-sm { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+
+/* ───────── Idioma ───────── */
+.idiomas-compacto { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
+.idiomas-compacto button { background: none; border: none; padding: 8px 10px; cursor: pointer; color: var(--sub-2); font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .08em; }
+.idiomas-compacto button.activo { color: var(--accent); }

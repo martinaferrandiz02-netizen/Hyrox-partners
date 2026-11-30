@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { normalizar } from './certificado'
+import { t, tn } from './i18n'
 
 // Clubs que ya han registrado otros usuarios, con el número de miembros
 function useClubs() {
@@ -58,7 +59,7 @@ export function CampoClub({ valor, onChange }) {
         onChange={e => { onChange(e.target.value); setAbierto(true); setActivo(0) }}
         onFocus={() => setAbierto(true)}
         onKeyDown={teclas}
-        placeholder="Busca tu club o escribe uno nuevo"
+        placeholder={t('Busca tu club o escribe uno nuevo')}
         maxLength={40}
         autoComplete="off"
       />
@@ -66,7 +67,7 @@ export function CampoClub({ valor, onChange }) {
         <ul className="ciudad-lista">
           {sugerencias.map((c, i) => (
             <li key={c.clave} className={i === activo ? 'activo' : ''} onMouseDown={e => { e.preventDefault(); elegir(c) }}>
-              <span>{c.nombre}</span><span className="ciudad-pais">{c.miembros} {c.miembros === 1 ? 'miembro' : 'miembros'}</span>
+              <span>{c.nombre}</span><span className="ciudad-pais">{tn(c.miembros, '{n} miembro', '{n} miembros')}</span>
             </li>
           ))}
         </ul>

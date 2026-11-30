@@ -2,9 +2,58 @@
 import { useCallback, useEffect, useState } from 'react'
 import CALENDARIO from './data/calendario.json'
 import { supabase } from './supabase'
+import { idioma, locale, t } from './i18n'
 
 export const hoyISO = () => new Date().toISOString().slice(0, 10)
 const sinAcentos = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+// ───────── Nombres del calendario en otros idiomas (el calendario está en español) ─────────
+// [en, fr, it]; si una ciudad no está aquí, se escribe igual en todos los idiomas
+const CIUDADES = {
+  'Abu Dabi': ['Abu Dhabi', 'Abou Dabi', 'Abu Dhabi'], 'Barcelona': ['Barcelona', 'Barcelone', 'Barcellona'],
+  'Basilea': ['Basel', 'Bâle', 'Basilea'], 'Bolonia': ['Bologna', 'Bologne', 'Bologna'], 'Burdeos': ['Bordeaux', 'Bordeaux', 'Bordeaux'],
+  'Ciudad de México': ['Mexico City', 'Mexico', 'Città del Messico'], 'Ciudad del Cabo': ['Cape Town', 'Le Cap', 'Città del Capo'],
+  'Colonia': ['Cologne', 'Cologne', 'Colonia'], 'Copenhague': ['Copenhagen', 'Copenhague', 'Copenaghen'], 'Cracovia': ['Kraków', 'Cracovie', 'Cracovia'],
+  'Dubái': ['Dubai', 'Dubaï', 'Dubai'], 'El Cairo': ['Cairo', 'Le Caire', 'Il Cairo'], 'Estocolmo': ['Stockholm', 'Stockholm', 'Stoccolma'],
+  'Fráncfort': ['Frankfurt', 'Francfort', 'Francoforte'], 'Gante': ['Ghent', 'Gand', 'Gand'], 'Ginebra': ['Geneva', 'Genève', 'Ginevra'],
+  'Hamburgo': ['Hamburg', 'Hambourg', 'Amburgo'], 'Hanói': ['Hanoi', 'Hanoï', 'Hanoi'], 'Johannesburgo': ['Johannesburg', 'Johannesburg', 'Johannesburg'],
+  'Londres': ['London', 'Londres', 'Londra'], 'Lyon': ['Lyon', 'Lyon', 'Lione'], 'Malinas': ['Mechelen', 'Malines', 'Malines'],
+  'Milán': ['Milan', 'Milan', 'Milano'], 'Málaga': ['Málaga', 'Malaga', 'Malaga'], 'Niza': ['Nice', 'Nice', 'Nizza'], 'París': ['Paris', 'Paris', 'Parigi'],
+  'París Grand Palais': ['Paris Grand Palais', 'Paris Grand Palais', 'Parigi Grand Palais'], 'Rímini': ['Rimini', 'Rimini', 'Rimini'],
+  'Río de Janeiro': ['Rio de Janeiro', 'Rio de Janeiro', 'Rio de Janeiro'], 'Róterdam': ['Rotterdam', 'Rotterdam', 'Rotterdam'],
+  'San Galo': ['St. Gallen', 'Saint-Gall', 'San Gallo'], 'Seúl': ['Seoul', 'Séoul', 'Seul'], 'Singapur': ['Singapore', 'Singapour', 'Singapore'],
+  'Taipéi': ['Taipei', 'Taipei', 'Taipei'], 'Toulouse': ['Toulouse', 'Toulouse', 'Tolosa'], 'Turín': ['Turin', 'Turin', 'Torino'],
+  'Valencia': ['Valencia', 'Valence', 'Valencia'], 'Varsovia': ['Warsaw', 'Varsovie', 'Varsavia'], 'Viena': ['Vienna', 'Vienne', 'Vienna'],
+  'Ámsterdam': ['Amsterdam', 'Amsterdam', 'Amsterdam'],
+}
+const PAISES = {
+  'Alemania': 'DE', 'Argentina': 'AR', 'Australia': 'AU', 'Austria': 'AT', 'Brasil': 'BR', 'Bélgica': 'BE', 'Canadá': 'CA', 'China': 'CN',
+  'Corea del Sur': 'KR', 'Dinamarca': 'DK', 'Egipto': 'EG', 'Emiratos Árabes': 'AE', 'España': 'ES', 'Estados Unidos': 'US', 'Finlandia': 'FI',
+  'Francia': 'FR', 'Hong Kong': 'HK', 'Hungría': 'HU', 'India': 'IN', 'Irlanda': 'IE', 'Italia': 'IT', 'Japón': 'JP', 'Letonia': 'LV',
+  'Malasia': 'MY', 'México': 'MX', 'Nueva Zelanda': 'NZ', 'Países Bajos': 'NL', 'Polonia': 'PL', 'Reino Unido': 'GB', 'Singapur': 'SG',
+  'Sudáfrica': 'ZA', 'Suecia': 'SE', 'Suiza': 'CH', 'Tailandia': 'TH', 'Taiwán': 'TW', 'Vietnam': 'VN',
+}
+const COLUMNA = { en: 0, fr: 1, it: 2 }
+const regiones = {}
+export function nombrePaisCal(pais) {
+  const l = idioma()
+  if (l === 'es' || !PAISES[pais]) return pais
+  try { regiones[l] ||= new Intl.DisplayNames([l], { type: 'region' }); return regiones[l].of(PAISES[pais]) } catch { return pais }
+}
+// "Londres · Mundial 2026" → "London · World Championships 2026"
+export function nombreEvento(e) {
+  const l = idioma()
+  if (l === 'es') return e.nombre
+  const ciudad = CIUDADES[e.ciudad]?.[COLUMNA[l]] || e.ciudad
+  return ciudad + e.nombre.slice(e.ciudad.length).replace('Mundial', t('Mundial'))
+}
+// Nombre de una carrera guardada (en español) en el idioma de la app; las escritas a mano se dejan igual
+export function nombreCarrera(c) {
+  if (!c) return c
+  const texto = typeof c === 'string' ? c : c.carrera
+  const e = (typeof c === 'object' && c.evento && eventoPorId(c.evento)) || CALENDARIO.find(x => x.nombre === texto)
+  return e ? nombreEvento(e) : texto
+}
 
 // Carreras ya celebradas (más recientes primero) o por venir (más próximas primero)
 export function carrerasDelCalendario(cuando, texto = '') {
@@ -12,18 +61,25 @@ export function carrerasDelCalendario(cuando, texto = '') {
   const q = sinAcentos(texto.trim())
   return CALENDARIO
     .filter(e => (cuando === 'pasadas' ? e.inicio <= hoy : e.fin >= hoy))
-    .filter(e => !q || sinAcentos(`${e.nombre} ${e.pais}`).includes(q))
+    .filter(e => !q || sinAcentos(`${e.nombre} ${e.pais} ${nombreEvento(e)} ${nombrePaisCal(e.pais)}`).includes(q))
     .sort((a, b) => (cuando === 'pasadas' ? b.inicio.localeCompare(a.inicio) : a.inicio.localeCompare(b.inicio)))
 }
 export const eventoPorId = (id) => CALENDARIO.find(e => e.id === id) || null
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const mesesDe = {}
+const mesCorto = (m) => {
+  const l = idioma()
+  if (l === 'es') return MESES[m]
+  mesesDe[l] ||= Array.from({ length: 12 }, (_, i) => new Date(2026, i, 15).toLocaleDateString(locale(), { month: 'short' }))
+  return mesesDe[l][m]
+}
 // "9–11 oct 2026" o "30 sep – 4 oct 2026"
 export function rangoFechas(inicio, fin) {
   const [a1, m1, d1] = inicio.split('-').map(Number)
-  if (!fin || fin === inicio) return `${d1} ${MESES[m1 - 1]} ${a1}`
+  if (!fin || fin === inicio) return `${d1} ${mesCorto(m1 - 1)} ${a1}`
   const [a2, m2, d2] = fin.split('-').map(Number)
-  return m1 === m2 ? `${d1}–${d2} ${MESES[m2 - 1]} ${a2}` : `${d1} ${MESES[m1 - 1]} – ${d2} ${MESES[m2 - 1]} ${a2}`
+  return m1 === m2 ? `${d1}–${d2} ${mesCorto(m2 - 1)} ${a2}` : `${d1} ${mesCorto(m1 - 1)} – ${d2} ${mesCorto(m2 - 1)} ${a2}`
 }
 
 // Cuántos atletas firman el certificado: los nombres van antes del primer ejercicio
@@ -51,8 +107,8 @@ export function useProximas(userId) {
 
 export async function anadirProxima(userId, { evento, carrera, fecha, busca_pareja }) {
   const { error } = await supabase.from('proximas_carreras').insert({ user_id: userId, evento, carrera, fecha, busca_pareja })
-  if (error?.code === '23505') return 'Ya tienes esta carrera en tus próximas.'
-  return error ? 'No se ha podido guardar. Inténtalo de nuevo.' : null
+  if (error?.code === '23505') return t('Ya tienes esta carrera en tus próximas.')
+  return error ? t('No se ha podido guardar. Inténtalo de nuevo.') : null
 }
 export async function quitarProxima(id) {
   const { error } = await supabase.from('proximas_carreras').delete().eq('id', id)

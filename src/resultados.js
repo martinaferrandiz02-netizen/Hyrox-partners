@@ -1,6 +1,7 @@
 // Historial de carreras de un usuario y sus mejores marcas
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { t } from './i18n'
 
 export const ESTACIONES = ['Ski erg', 'Sled push', 'Sled pull', 'Burpee broad jumps', 'Rowing', 'Farmer carry', 'Sandbag lunges', 'Wall balls']
 
@@ -44,16 +45,16 @@ export async function guardarResultado({ userId, archivo, datos }) {
   const ext = archivo.name.split('.').pop().toLowerCase()
   const ruta = `${userId}/${Date.now()}.${ext}`
   const { error: errSubida } = await supabase.storage.from('certificados').upload(ruta, archivo, { contentType: archivo.type })
-  if (errSubida) return { error: 'No se ha podido subir el certificado. Inténtalo de nuevo.' }
+  if (errSubida) return { error: t('No se ha podido subir el certificado. Inténtalo de nuevo.') }
   const url = supabase.storage.from('certificados').getPublicUrl(ruta).data.publicUrl
 
   const { data, error } = await supabase.from('resultados')
     .insert({ user_id: userId, ...datos, certificado_url: url, certificado_ruta: ruta }).select().single()
   if (error) {
     await supabase.storage.from('certificados').remove([ruta])
-    if (error.message.includes('certificado_ya_usado')) return { error: 'Este certificado ya lo están usando 2 personas.' }
-    if (error.message.includes('resultado_duplicado')) return { error: 'Este certificado ya está en tus carreras. Si quieres volver a subirlo, borra antes esa carrera en la pestaña Carreras.' }
-    return { error: 'No se ha podido guardar la carrera. Inténtalo de nuevo.' }
+    if (error.message.includes('certificado_ya_usado')) return { error: t('Este certificado ya lo están usando 2 personas.') }
+    if (error.message.includes('resultado_duplicado')) return { error: t('Este certificado ya está en tus carreras. Si quieres volver a subirlo, borra antes esa carrera en la pestaña Carreras.') }
+    return { error: t('No se ha podido guardar la carrera. Inténtalo de nuevo.') }
   }
   // El servidor comprueba el certificado (los PDF al momento; las imágenes quedan para revisión)
   await supabase.functions.invoke('verificar-certificado', { body: { resultado_id: data.id } })

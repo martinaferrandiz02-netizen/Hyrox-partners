@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { Avatar } from './Avatar'
-import { URL_PRIVACIDAD, URL_SOPORTE, URL_TERMINOS } from './legal'
-import { Ban, ChevronRight, FileText, KeyRound, LifeBuoy, LogOut, Mail, Pencil, ScrollText, ShieldAlert, Smartphone, Trash2 } from 'lucide-react'
+import { URL_PRIVACIDAD, URL_SOPORTE, URL_TERMINOS, urlLegal } from './legal'
+import { SelectorIdioma } from './SelectorIdioma'
+import { Ban, ChevronRight, FileText, KeyRound, Languages, LifeBuoy, LogOut, Mail, Pencil, ScrollText, ShieldAlert, Smartphone, Trash2 } from 'lucide-react'
 import { Volver } from './Volver'
 import { CampoContrasena, RequisitosContrasena } from './CampoContrasena'
 import { contrasenaValida, MENSAJE_REQUISITOS } from './contrasena'
 import { desbloquear, misBloqueados } from './bloqueos'
 import { useEsAdmin } from './datosModeracion'
 import { Moderacion } from './Moderacion'
+import { IDIOMAS, t, useIdioma } from './i18n'
 
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
 
@@ -34,6 +36,7 @@ function Fila({ icono, titulo, valor, onClick, peligro }) {
 }
 
 export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
+  const idiomaActual = useIdioma()
   const [vista, setVista] = useState(null)
   const [email, setEmail] = useState('')
   const [telefono, setTelefono] = useState('')
@@ -55,7 +58,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f) return
-    setEstado('Subiendo foto…')
+    setEstado(t('Subiendo foto…'))
     try {
       const blob = await prepararFoto(f)
       const ruta = `${perfil.id}/${Date.now()}.jpg`
@@ -68,7 +71,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
       if (anterior) await supabase.storage.from('avatares').remove([anterior])
       setEstado('')
     } catch {
-      setEstado('No se ha podido subir la foto. Prueba con otra imagen.')
+      setEstado(t('No se ha podido subir la foto. Prueba con otra imagen.'))
     }
   }
 
@@ -81,35 +84,35 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
 
   const guardarEmail = async () => {
     const nuevo = campo1.trim()
-    if (!/^\S+@\S+\.\S+$/.test(nuevo)) { setEstado('Escribe un email válido.'); return }
+    if (!/^\S+@\S+\.\S+$/.test(nuevo)) { setEstado(t('Escribe un email válido.')); return }
     const { error } = await supabase.auth.updateUser({ email: nuevo }, { emailRedirectTo: window.location.origin })
-    setEstado(error ? `No se ha podido cambiar (${error.message}).` : 'Te hemos enviado un email al nuevo correo para confirmar el cambio.')
+    setEstado(error ? t('No se ha podido cambiar ({error}).', { error: error.message }) : t('Te hemos enviado un email al nuevo correo para confirmar el cambio.'))
   }
 
   const guardarPassword = async () => {
-    if (!contrasenaValida(campo1)) { setEstado(MENSAJE_REQUISITOS); return }
-    if (campo1 !== campo2) { setEstado('Las contraseñas no coinciden.'); return }
+    if (!contrasenaValida(campo1)) { setEstado(MENSAJE_REQUISITOS()); return }
+    if (campo1 !== campo2) { setEstado(t('Las contraseñas no coinciden.')); return }
     const { error } = await supabase.auth.updateUser({ password: campo1 })
-    if (error) { setEstado(`No se ha podido cambiar (${error.message}).`); return }
-    setEstado('Contraseña cambiada.'); setCampo1(''); setCampo2('')
+    if (error) { setEstado(t('No se ha podido cambiar ({error}).', { error: error.message })); return }
+    setEstado(t('Contraseña cambiada.')); setCampo1(''); setCampo2('')
   }
 
   const guardarTelefono = async () => {
     const tel = campo1.trim()
-    if (tel && !/^\+?[0-9 ]{6,20}$/.test(tel)) { setEstado('Escribe el teléfono con prefijo, por ejemplo +41 79 123 45 67.'); return }
+    if (tel && !/^\+?[0-9 ]{6,20}$/.test(tel)) { setEstado(t('Escribe el teléfono con prefijo, por ejemplo +41 79 123 45 67.')); return }
     const { error } = await supabase.from('datos_privados').upsert({ id: perfil.id, telefono: tel || null, updated_at: new Date().toISOString() })
-    if (error) { setEstado('No se ha podido guardar. Inténtalo de nuevo.'); return }
+    if (error) { setEstado(t('No se ha podido guardar. Inténtalo de nuevo.')); return }
     setTelefono(tel); setVista(null)
   }
 
   const borrarCuenta = async () => {
-    if (campo1.trim().toUpperCase() !== 'BORRAR') { setEstado('Escribe la palabra BORRAR (no tu email) para confirmar.'); return }
-    setEstado('Borrando cuenta…')
+    if (campo1.trim().toUpperCase() !== t('BORRAR')) { setEstado(t('Escribe la palabra BORRAR (no tu email) para confirmar.')); return }
+    setEstado(t('Borrando cuenta…'))
     const { data, error } = await supabase.functions.invoke('borrar-cuenta')
     if (error || !data?.ok) {
       let detalle = data?.error || ''
       try { detalle = (await error?.context?.json())?.error || detalle } catch { /* sin detalle */ }
-      setEstado(`No se ha podido borrar la cuenta${detalle ? ` (${detalle})` : ''}. Inténtalo de nuevo.`)
+      setEstado(t('No se ha podido borrar la cuenta. Inténtalo de nuevo.') + (detalle ? ` (${detalle})` : ''))
       return
     }
     await supabase.auth.signOut()
@@ -117,50 +120,51 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
 
   const abrirBloqueados = async () => { abrir('bloqueados'); setBloqueados(await misBloqueados(perfil.id)) }
   const quitarBloqueo = async (b) => {
-    if (!window.confirm(`¿Desbloquear a ${b.perfil.nombre}?`)) return
+    if (!window.confirm(t('¿Desbloquear a {nombre}?', { nombre: b.perfil.nombre }))) return
     if (await desbloquear(perfil.id, b.bloqueado)) setBloqueados(prev => prev.filter(x => x.bloqueado !== b.bloqueado))
   }
 
   if (vista === 'moderacion') return <Moderacion yoId={perfil.id} volver={() => setVista(null)} />
 
   if (vista) {
-    const titulos = { email: 'Cambiar email', password: 'Cambiar contraseña', telefono: 'Teléfono', borrar: 'Borrar cuenta', bloqueados: 'Usuarios bloqueados' }
+    const titulos = { email: 'Cambiar email', password: 'Cambiar contraseña', telefono: 'Teléfono', borrar: 'Borrar cuenta', bloqueados: 'Usuarios bloqueados', idioma: 'Idioma' }
     return (
       <div className="screen">
         <Volver onClick={() => setVista(null)} />
-        <div className="screen-title">{titulos[vista]}</div>
+        <div className="screen-title">{t(titulos[vista])}</div>
         <div className="perfil-form">
+          {vista === 'idioma' && <SelectorIdioma />}
           {vista === 'email' && <>
-            <div className="ayuda-form">Email actual: {email}</div>
-            <label>Nuevo email<input type="email" value={campo1} onChange={e => setCampo1(e.target.value)} autoComplete="email" /></label>
-            <button className="btn-match" onClick={guardarEmail}>Guardar</button>
+            <div className="ayuda-form">{t('Email actual:')} {email}</div>
+            <label>{t('Nuevo email')}<input type="email" value={campo1} onChange={e => setCampo1(e.target.value)} autoComplete="email" /></label>
+            <button className="btn-match" onClick={guardarEmail}>{t('Guardar')}</button>
           </>}
           {vista === 'password' && <>
-            <label>Nueva contraseña<CampoContrasena value={campo1} onChange={e => setCampo1(e.target.value)} autoComplete="new-password" /></label>
+            <label>{t('Nueva contraseña')}<CampoContrasena value={campo1} onChange={e => setCampo1(e.target.value)} autoComplete="new-password" /></label>
             <RequisitosContrasena valor={campo1} />
-            <label>Repite la contraseña<CampoContrasena value={campo2} onChange={e => setCampo2(e.target.value)} autoComplete="new-password" /></label>
-            <button className="btn-match" onClick={guardarPassword}>Guardar</button>
+            <label>{t('Repite la contraseña')}<CampoContrasena value={campo2} onChange={e => setCampo2(e.target.value)} autoComplete="new-password" /></label>
+            <button className="btn-match" onClick={guardarPassword}>{t('Guardar')}</button>
           </>}
           {vista === 'telefono' && <>
-            <div className="ayuda-form">Tu teléfono es privado: no lo ve ningún otro usuario.</div>
-            <label>Teléfono móvil<input type="tel" value={campo1} onChange={e => setCampo1(e.target.value)} placeholder="+41 79 123 45 67" autoComplete="tel" /></label>
-            <button className="btn-match" onClick={guardarTelefono}>Guardar</button>
+            <div className="ayuda-form">{t('Tu teléfono es privado: no lo ve ningún otro usuario.')}</div>
+            <label>{t('Teléfono móvil')}<input type="tel" value={campo1} onChange={e => setCampo1(e.target.value)} placeholder="+41 79 123 45 67" autoComplete="tel" /></label>
+            <button className="btn-match" onClick={guardarTelefono}>{t('Guardar')}</button>
           </>}
           {vista === 'bloqueados' && <>
-            {bloqueados === null && <div className="ayuda-form">Cargando…</div>}
-            {bloqueados?.length === 0 && <div className="ayuda-form">No has bloqueado a nadie.</div>}
+            {bloqueados === null && <div className="ayuda-form">{t('Cargando…')}</div>}
+            {bloqueados?.length === 0 && <div className="ayuda-form">{t('No has bloqueado a nadie.')}</div>}
             {bloqueados?.map(b => (
               <div key={b.bloqueado} className="aj-fila" style={{ cursor: 'default' }}>
                 <Avatar p={{ fotoUrl: b.perfil.foto_url, color: 'dark', iniciales: iniciales(b.perfil.nombre) }} style={{ width: 36, height: 36, fontSize: 14 }} />
                 <span className="aj-titulo">{b.perfil.nombre}</span>
-                <button className="link-btn" onClick={() => quitarBloqueo(b)}>Desbloquear</button>
+                <button className="link-btn" onClick={() => quitarBloqueo(b)}>{t('Desbloquear')}</button>
               </div>
             ))}
           </>}
           {vista === 'borrar' && <>
-            <div className="ayuda-form">Se borrarán para siempre tu perfil, tus carreras, vídeos, mensajes, solicitudes y plazas. No se puede deshacer.</div>
-            <label>Escribe BORRAR para confirmar<input value={campo1} onChange={e => setCampo1(e.target.value)} placeholder="BORRAR" name="confirmar-borrado" autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} inputMode="text" /></label>
-            <button className="btn-peligro" onClick={borrarCuenta}>Borrar mi cuenta</button>
+            <div className="ayuda-form">{t('Se borrarán para siempre tu perfil, tus carreras, vídeos, mensajes, solicitudes y plazas. No se puede deshacer.')}</div>
+            <label>{t('Escribe BORRAR para confirmar')}<input value={campo1} onChange={e => setCampo1(e.target.value)} placeholder={t('BORRAR')} name="confirmar-borrado" autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} inputMode="text" /></label>
+            <button className="btn-peligro" onClick={borrarCuenta}>{t('Borrar mi cuenta')}</button>
           </>}
           {estado && <div className="acceso-estado">{estado}</div>}
         </div>
@@ -171,16 +175,16 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
   return (
     <div className="screen">
       <Volver onClick={volver} />
-      <div className="screen-title">Ajustes</div>
+      <div className="screen-title">{t('Ajustes')}</div>
 
       <div className="aj-foto">
         <Avatar p={{ fotoUrl: perfil.foto_url, color: 'yellow', iniciales: iniciales(perfil.nombre) }} style={{ width: 72, height: 72, fontSize: 24 }} />
         <div className="aj-foto-botones">
           <label className="btn-secondary btn-sm">
             <input type="file" accept="image/*" onChange={cambiarFoto} style={{ display: 'none' }} />
-            {perfil.foto_url ? 'Cambiar foto' : 'Añadir foto'}
+            {perfil.foto_url ? t('Cambiar foto') : t('Añadir foto')}
           </label>
-          {perfil.foto_url && <button className="link-btn apagado" onClick={quitarFoto}>Quitar</button>}
+          {perfil.foto_url && <button className="link-btn apagado" onClick={quitarFoto}>{t('Quitar')}</button>}
         </div>
       </div>
       {estado && <div className="acceso-estado">{estado}</div>}
@@ -189,22 +193,23 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
         <div className="aj-grupo">Administración</div>
         <Fila icono={<ShieldAlert size={18} />} titulo="Moderación" valor="Denuncias y cuentas" onClick={() => setVista('moderacion')} />
       </>}
-      <div className="aj-grupo">Perfil</div>
-      <Fila icono={<Pencil size={18} />} titulo="Datos del perfil" valor="Nombre, ciudad, club…" onClick={editarPerfil} />
+      <div className="aj-grupo">{t('Perfil')}</div>
+      <Fila icono={<Pencil size={18} />} titulo={t('Datos del perfil')} valor={t('Nombre, ciudad, club…')} onClick={editarPerfil} />
 
-      <div className="aj-grupo">Cuenta</div>
+      <div className="aj-grupo">{t('Cuenta')}</div>
       <Fila icono={<Mail size={18} />} titulo="Email" valor={email} onClick={() => abrir('email')} />
-      <Fila icono={<KeyRound size={18} />} titulo="Contraseña" valor="••••••" onClick={() => abrir('password')} />
-      <Fila icono={<Smartphone size={18} />} titulo="Teléfono" valor={telefono || 'Añadir'} onClick={() => abrir('telefono', telefono)} />
+      <Fila icono={<KeyRound size={18} />} titulo={t('Contraseña')} valor="••••••" onClick={() => abrir('password')} />
+      <Fila icono={<Smartphone size={18} />} titulo={t('Teléfono')} valor={telefono || t('Añadir')} onClick={() => abrir('telefono', telefono)} />
+      <Fila icono={<Languages size={18} />} titulo={t('Idioma')} valor={IDIOMAS.find(i => i.codigo === idiomaActual)?.nombre} onClick={() => abrir('idioma')} />
 
-      <div className="aj-grupo">Privacidad y seguridad</div>
-      <Fila icono={<Ban size={18} />} titulo="Usuarios bloqueados" onClick={abrirBloqueados} />
-      <Fila icono={<LifeBuoy size={18} />} titulo="Ayuda y contacto" onClick={() => window.open(URL_SOPORTE, '_blank')} />
-      <Fila icono={<FileText size={18} />} titulo="Política de privacidad" onClick={() => window.open(URL_PRIVACIDAD, '_blank')} />
-      <Fila icono={<ScrollText size={18} />} titulo="Términos de uso" onClick={() => window.open(URL_TERMINOS, '_blank')} />
+      <div className="aj-grupo">{t('Privacidad y seguridad')}</div>
+      <Fila icono={<Ban size={18} />} titulo={t('Usuarios bloqueados')} onClick={abrirBloqueados} />
+      <Fila icono={<LifeBuoy size={18} />} titulo={t('Ayuda y contacto')} onClick={() => window.open(urlLegal(URL_SOPORTE), '_blank')} />
+      <Fila icono={<FileText size={18} />} titulo={t('Política de privacidad')} onClick={() => window.open(urlLegal(URL_PRIVACIDAD), '_blank')} />
+      <Fila icono={<ScrollText size={18} />} titulo={t('Términos de uso')} onClick={() => window.open(urlLegal(URL_TERMINOS), '_blank')} />
 
-      <button className="aj-salir" onClick={() => supabase.auth.signOut()}><LogOut size={18} /> Cerrar sesión</button>
-      <Fila icono={<Trash2 size={18} />} titulo="Borrar cuenta" onClick={() => abrir('borrar')} peligro />
+      <button className="aj-salir" onClick={() => supabase.auth.signOut()}><LogOut size={18} /> {t('Cerrar sesión')}</button>
+      <Fila icono={<Trash2 size={18} />} titulo={t('Borrar cuenta')} onClick={() => abrir('borrar')} peligro />
     </div>
   )
 }

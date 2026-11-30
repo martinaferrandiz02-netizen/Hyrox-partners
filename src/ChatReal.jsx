@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { horaCorta, useConversacion } from './social'
 import { ChevronLeft, Send } from 'lucide-react'
 import { MenuUsuario } from './MenuUsuario'
+import { t } from './i18n'
 
 // Chat con otro usuario real, en tiempo real
 export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloquear }) {
@@ -18,24 +19,24 @@ export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloq
     const t = texto
     setTexto('')
     const ok = await enviar(t)
-    if (!ok) { setTexto(t); setError('No se ha podido enviar. Inténtalo de nuevo.') } else setError('')
+    if (!ok) { setTexto(t); setError(t('No se ha podido enviar. Inténtalo de nuevo.')) } else setError('')
   }
 
   return (
     <div className="screen chat">
       <div className="chat-header">
-        <button className="back-btn" onClick={volver} aria-label="Volver"><ChevronLeft size={22} /></button>
+        <button className="back-btn" onClick={volver} aria-label={t('Volver')}><ChevronLeft size={22} /></button>
         <Avatar p={otro} onClick={abrirPerfil} />
         <div className="fila-cuerpo" style={{ cursor: 'pointer' }} onClick={abrirPerfil}>
           <div className="fila-titulo">{otro.nombre}</div>
-          <div className="fila-sub">{otro.verificado && otro.mejorTiempo ? `Mejor: ${otro.mejorTiempo}` : otro.ciudad}</div>
+          <div className="fila-sub">{otro.verificado && otro.mejorTiempo ? t('Mejor: {tiempo}', { tiempo: otro.mejorTiempo }) : otro.ciudad}</div>
         </div>
-        <button className="btn-elegir" onClick={() => elegirPareja(otro)}>Elegir</button>
+        <button className="btn-elegir" onClick={() => elegirPareja(otro)}>{t('Elegir')}</button>
         <MenuUsuario yoId={yo.id} persona={otro} contexto="chat" onBloqueado={trasBloquear} />
       </div>
       <div className="chat-messages">
-        {cargando && <div className="video-empty">Cargando…</div>}
-        {!cargando && mensajes.length === 0 && <div className="video-empty">Aún no hay mensajes. ¡Rompe el hielo!</div>}
+        {cargando && <div className="video-empty">{t('Cargando…')}</div>}
+        {!cargando && mensajes.length === 0 && <div className="video-empty">{t('Aún no hay mensajes. ¡Rompe el hielo!')}</div>}
         {mensajes.map(m => (
           <div key={m.id} className={`msg ${m.de === yo.id ? 'msg-yo' : 'msg-ellos'}`}>
             {m.texto}
@@ -46,8 +47,8 @@ export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloq
       </div>
       {error && <div className="acceso-estado">{error}</div>}
       <div className="chat-input">
-        <input value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => e.key === 'Enter' && mandar()} placeholder="Escribe un mensaje..." maxLength={2000} />
-        <button onClick={mandar} aria-label="Enviar"><Send size={20} /></button>
+        <input value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => e.key === 'Enter' && mandar()} placeholder={t('Escribe un mensaje...')} maxLength={2000} />
+        <button onClick={mandar} aria-label={t('Enviar')}><Send size={20} /></button>
       </div>
     </div>
   )

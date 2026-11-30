@@ -2,6 +2,7 @@
 // Solo se comparan atletas de la misma división, categoría y sexo (en Doubles mixto, sin sexo).
 import { aSegundos, formatoTiempo } from './certificado'
 import { nombreCiudad } from './ciudades'
+import { t } from './i18n'
 
 export const MIN_CLUB = 10   // atletas con tiempo verificado para que un club entre en el ranking
 export const TOP_CLUB = 10   // el tiempo del club es la media de sus 10 mejores
@@ -9,7 +10,7 @@ export const TOP_CLUB = 10   // el tiempo del club es la media de sus 10 mejores
 export const claveGrupo = (p) => p.division === 'Doubles mixto' ? `Doubles mixto|${p.categoria}` : `${p.division}|${p.categoria}|${p.sexo}`
 export function nombreGrupo(clave) {
   const [division, categoria, sexo] = clave.split('|')
-  return sexo ? `${division} ${categoria} · ${sexo === 'Mujer' ? 'Mujeres' : 'Hombres'}` : `${division} ${categoria}`
+  return sexo ? `${t(division)} ${t(categoria)} · ${sexo === 'Mujer' ? t('Mujeres') : t('Hombres')}` : `${t(division)} ${t(categoria)}`
 }
 export const tiempoSeg = (t) => (t ? aSegundos(t) : null)
 export const verTiempo = (seg) => (seg ? formatoTiempo(seg) : '—')

@@ -1,6 +1,7 @@
 // Moderación: denuncias, suspensiones y borrado de cuentas (solo administradoras)
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { t } from './i18n'
 
 export function useEsAdmin(userId) {
   const [esAdmin, setEsAdmin] = useState(false)
@@ -52,7 +53,7 @@ export async function revisarCarrera(accion, resultadoId, motivo) {
     try { detalle = (await error.context.json()).error || detalle } catch { /* sin detalle */ }
     return detalle
   }
-  return data?.ok ? null : (data?.error || 'Error desconocido')
+  return data?.ok ? null : (data?.error || t('Error desconocido'))
 }
 
 export async function resolverDenuncia(id, estado) {
@@ -68,5 +69,5 @@ export async function moderarCuenta(accion, userId) {
     try { detalle = (await error.context.json()).error || detalle } catch { /* sin detalle */ }
     return detalle
   }
-  return data?.ok ? null : (data?.error || 'Error desconocido')
+  return data?.ok ? null : (data?.error || t('Error desconocido'))
 }

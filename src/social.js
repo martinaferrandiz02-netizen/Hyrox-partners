@@ -1,6 +1,7 @@
 // Solicitudes de pareja y mensajes, guardados en Supabase y en tiempo real
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { locale } from './i18n'
 
 const CAMPOS = '*, de_perfil:profiles!solicitudes_de_fkey(*), para_perfil:profiles!solicitudes_para_fkey(*)'
 
@@ -100,6 +101,6 @@ export function horaCorta(fecha) {
   const d = new Date(fecha)
   const hoy = new Date()
   return d.toDateString() === hoy.toDateString()
-    ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+    ? d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 }

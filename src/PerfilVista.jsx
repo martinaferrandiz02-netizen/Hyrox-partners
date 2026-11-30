@@ -10,16 +10,17 @@ import { EntrenoFila } from './Entrenos'
 import { listaSeguimientos, mejoresDeEntrenos, useContadores, useEntrenos, useSeguir } from './datosEntrenos'
 import { Volver } from './Volver'
 import { ProximaFila } from './Carreras'
-import { cambiarVisibilidadCarrera, useProximas } from './datosCarreras'
+import { cambiarVisibilidadCarrera, nombreCarrera, useProximas } from './datosCarreras'
 import { aSegundos, formatoParcial } from './certificado'
+import { locale, t } from './i18n'
 
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
-const fechaCarrera = (f) => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }) : null
+const fechaCarrera = (f) => f ? new Date(f + 'T12:00:00').toLocaleDateString(locale(), { month: 'short', year: 'numeric' }) : null
 
 function EstadoCarrera({ r, esPropio }) {
-  if (r.estado === 'verificado') return <span className="pv-estado ok"><Check size={14} strokeWidth={2.5} /> Verificado</span>
-  if (r.estado === 'pendiente') return <span className="pv-estado"><Hourglass size={14} /> Pendiente de revisión</span>
-  return <span className="pv-estado error"><CircleX size={14} /> No válido{esPropio && r.motivo ? ` · ${r.motivo}` : ''}</span>
+  if (r.estado === 'verificado') return <span className="pv-estado ok"><Check size={14} strokeWidth={2.5} /> {t('Verificado')}</span>
+  if (r.estado === 'pendiente') return <span className="pv-estado"><Hourglass size={14} /> {t('Pendiente de revisión')}</span>
+  return <span className="pv-estado error"><CircleX size={14} /> {t('No válido')}{esPropio && r.motivo ? ` · ${r.motivo}` : ''}</span>
 }
 
 // Perfil tipo red social: el mismo diseño para el tuyo y para el de los demás
@@ -31,11 +32,13 @@ function ListaSeguimientos({ perfil, tipo, volver, onAbrirPerfil, yoId }) {
   return (
     <div className="screen">
       <Volver onClick={volver} />
-      <div className="screen-title">{tipo === 'seguidores' ? 'Seguidores' : 'Siguiendo'}</div>
-      <div className="screen-sub">{tipo === 'seguidores' ? `Atletas que siguen a ${perfil.id === yoId ? 'ti' : nombre}` : `Atletas a los que sigue ${perfil.id === yoId ? 'tú' : nombre}`}</div>
-      {personas === null && <div className="pv-vacio">Cargando…</div>}
+      <div className="screen-title">{tipo === 'seguidores' ? t('Seguidores') : t('Siguiendo')}</div>
+      <div className="screen-sub">{tipo === 'seguidores'
+        ? (perfil.id === yoId ? t('Atletas que te siguen') : t('Atletas que siguen a {nombre}', { nombre }))
+        : (perfil.id === yoId ? t('Atletas a los que sigues') : t('Atletas a los que sigue {nombre}', { nombre }))}</div>
+      {personas === null && <div className="pv-vacio">{t('Cargando…')}</div>}
       {personas?.length === 0 && (
-        <div className="empty-state"><Users size={36} strokeWidth={1.5} /><div>{tipo === 'seguidores' ? 'Todavía no tiene seguidores.' : 'Todavía no sigue a nadie.'}</div></div>
+        <div className="empty-state"><Users size={36} strokeWidth={1.5} /><div>{tipo === 'seguidores' ? t('Todavía no tiene seguidores.') : t('Todavía no sigue a nadie.')}</div></div>
       )}
       {personas?.length > 0 && (
         <div className="lista">
@@ -46,7 +49,7 @@ function ListaSeguimientos({ perfil, tipo, volver, onAbrirPerfil, yoId }) {
               <button key={p.id} className="fila" disabled={propio} onClick={() => onAbrirPerfil?.(p)}>
                 <Avatar p={{ fotoUrl: p.foto_url, iniciales: iniciales(p.nombre), color: 'dark' }} />
                 <div className="fila-cuerpo">
-                  <div className="fila-titulo">{p.nombre}{propio ? ' (tú)' : ''}</div>
+                  <div className="fila-titulo">{p.nombre}{propio ? ` (${t('tú')})` : ''}</div>
                   <div className="fila-sub"><MapPin size={13} /> {[nombreCiudad(p.ciudad), p.club].filter(Boolean).join(' · ')}</div>
                 </div>
                 {verif && <div className="fila-valor">{p.mejor_tiempo}</div>}
@@ -92,11 +95,11 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
   const [borrando, setBorrando] = useState(null)
 
   const borrar = async (r) => {
-    if (!window.confirm('¿Borrar esta carrera?')) return
+    if (!window.confirm(t('¿Borrar esta carrera?'))) return
     setBorrando(r.id)
     const ok = await borrarResultado(r)
     setBorrando(null)
-    if (!ok) { window.alert('No se ha podido borrar la carrera. Inténtalo de nuevo.'); return }
+    if (!ok) { window.alert(t('No se ha podido borrar la carrera. Inténtalo de nuevo.')); return }
     await recargar()
     onCambio?.()
   }
@@ -112,12 +115,12 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
   const botonSeguir = !esPropio && yoId && (
     <button className={`btn-match btn-seguir ${seguir.leSigo ? 'siguiendo' : ''}`} disabled={siguiendoOcupado}
       onClick={async () => { setSiguiendoOcupado(true); await seguir.alternar(); setSiguiendoOcupado(false) }}>
-      {seguir.leSigo ? <><UserCheck size={18} /> {seguir.meSigue ? 'Amigos' : 'Siguiendo'}</> : <><UserPlus size={18} /> {seguir.meSigue ? 'Seguir también' : 'Seguir'}</>}
+      {seguir.leSigo ? <><UserCheck size={18} /> {seguir.meSigue ? t('Amigos') : t('Siguiendo')}</> : <><UserPlus size={18} /> {seguir.meSigue ? t('Seguir también') : t('Seguir')}</>}
     </button>
   )
   const verificado = perfil.certificado_estado === 'verificado'
   const enlaces = useEnlacesCertificado(esPropio || verCertificados ? visibles : [])
-  const anadir = <button className="link-btn" onClick={onAnadirCarrera}><Plus size={16} /> Añadir carrera</button>
+  const anadir = <button className="link-btn" onClick={onAnadirCarrera}><Plus size={16} /> {t('Añadir carrera')}</button>
 
   if (lista) return <ListaSeguimientos perfil={perfil} tipo={lista} yoId={yoId || (esPropio ? perfil.id : null)} volver={() => setLista(null)} onAbrirPerfil={onAbrirPerfil} />
 
@@ -125,7 +128,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
     <div className="screen pv">
       {esPropio && (
         <div className="pv-hero-top">
-          <button className="pv-ajustes" onClick={onAjustes} aria-label="Ajustes"><Settings size={20} /></button>
+          <button className="pv-ajustes" onClick={onAjustes} aria-label={t('Ajustes')}><Settings size={20} /></button>
         </div>
       )}
 
@@ -139,44 +142,44 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           <div className="pv-nombre">{perfil.nombre}</div>
           <div className="pv-sub"><MapPin size={14} /> {nombreCiudad(perfil.ciudad)}{perfil.club ? ` · ${perfil.club}` : ''}</div>
           <div className="pv-seguir">
-            <button onClick={() => setLista('seguidores')}>{esPropio && contadores.seguidores !== null && <strong>{contadores.seguidores} </strong>}Seguidores</button>
+            <button onClick={() => setLista('seguidores')}>{esPropio && contadores.seguidores !== null && <strong>{contadores.seguidores} </strong>}{t('Seguidores')}</button>
             <span>·</span>
-            <button onClick={() => setLista('siguiendo')}>{esPropio && contadores.siguiendo !== null && <strong>{contadores.siguiendo} </strong>}Siguiendo</button>
+            <button onClick={() => setLista('siguiendo')}>{esPropio && contadores.siguiendo !== null && <strong>{contadores.siguiendo} </strong>}{t('Siguiendo')}</button>
           </div>
         </div>
       </div>
       <div className="pv-chips">
-        <span className="tag">{perfil.sexo}</span>
+        <span className="tag">{t(perfil.sexo)}</span>
         <span className="tag">{perfil.categoria}</span>
-        {perfil.division && <span className="tag">{perfil.division}</span>}
+        {perfil.division && <span className="tag">{t(perfil.division)}</span>}
         <EtiquetaNivel verificado={verificado} compitio={perfil.compitio} />
       </div>
 
       {/* Lo importante, a primera vista */}
       <div className="stats">
-        <div><strong className={verificado && perfil.mejor_tiempo ? 'acento' : ''}>{verificado && perfil.mejor_tiempo ? perfil.mejor_tiempo : '—'}</strong><span>Mejor tiempo</span></div>
-        <div><strong>{verificado && perfil.division ? perfil.division : '—'}</strong><span>División</span></div>
-        <div><strong>{verificadas.length}</strong><span>{verificadas.length === 1 ? 'Carrera' : 'Carreras'}</span></div>
+        <div><strong className={verificado && perfil.mejor_tiempo ? 'acento' : ''}>{verificado && perfil.mejor_tiempo ? perfil.mejor_tiempo : '—'}</strong><span>{t('Mejor tiempo')}</span></div>
+        <div><strong>{verificado && perfil.division ? t(perfil.division) : '—'}</strong><span>{t('División')}</span></div>
+        <div><strong>{verificadas.length}</strong><span>{verificadas.length === 1 ? t('Carrera') : t('Carreras')}</span></div>
       </div>
 
       {esPropio ? (
         <div className="pv-acciones">
-          <button className="btn-secondary" onClick={onEditar}>Editar perfil</button>
-          <button className="btn-match" onClick={onAnadirCarrera}><Plus size={18} /> Carrera</button>
+          <button className="btn-secondary" onClick={onEditar}>{t('Editar perfil')}</button>
+          <button className="btn-match" onClick={onAnadirCarrera}><Plus size={18} /> {t('Carrera')}</button>
         </div>
       ) : (acciones || botonSeguir) && <div className="pv-acciones">{botonSeguir}{acciones}</div>}
 
       {/* Pestañas */}
       <div className="pv-tabs">
         {[['marcas', 'Marcas'], ['entrenos', 'Entrenos'], ['carreras', 'Carreras'], ['tecnica', 'Técnica']].map(([k, l]) => (
-          <button key={k} className={pestana === k ? 'active' : ''} onClick={() => setPestana(k)}>{l}</button>
+          <button key={k} className={pestana === k ? 'active' : ''} onClick={() => setPestana(k)}>{t(l)}</button>
         ))}
       </div>
 
       {pestana === 'marcas' && (
         Object.keys(marcas).length === 0 && Object.keys(marcasEntreno).length === 0 ? (
           <div className="pv-vacio">
-            {esPropio ? <>Añade una carrera con su certificado, o registra entrenos, y aquí aparecerán tus mejores tiempos en cada ejercicio.{anadir}</> : 'Todavía no tiene carreras verificadas ni entrenos visibles.'}
+            {esPropio ? <>{t('Añade una carrera con su certificado, o registra entrenos, y aquí aparecerán tus mejores tiempos en cada ejercicio.')}{anadir}</> : t('Todavía no tiene carreras verificadas ni entrenos visibles.')}
           </div>
         ) : (
           <div className="marcas">
@@ -187,7 +190,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
                 <div key={e} className={`marca ${m ? '' : 'vacia'} ${deEntreno ? 'entreno-marca' : ''}`}>
                   <span className="marca-num">{String(i + 1).padStart(2, '0')}</span>
                   <span className="marca-nombre">{e}</span>
-                  {deEntreno && <span className="marca-origen">Entreno</span>}
+                  {deEntreno && <span className="marca-origen">{t('Entreno')}</span>}
                   <span className="marca-tiempo">{m ? formatoParcial(m.seg) : '—'}</span>
                 </div>
               )
@@ -195,20 +198,20 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
             {(marcas.Running || marcasEntreno.Running) && (
               <div className={`marca running ${marcas.Running ? '' : 'entreno-marca'}`}>
                 <span className="marca-nombre">Running · 8 km</span>
-                {!marcas.Running && <span className="marca-origen">Entreno</span>}
+                {!marcas.Running && <span className="marca-origen">{t('Entreno')}</span>}
                 <span className="marca-tiempo">{formatoParcial((marcas.Running || marcasEntreno.Running).seg)}</span>
               </div>
             )}
             <div className="pv-nota">{hayEntreno
-              ? <>En blanco, tiempos de carreras verificadas. Con la etiqueta <span className="marca-origen">Entreno</span>, tiempos de entrenamiento apuntados por {esPropio ? 'ti' : 'el atleta'}, sin verificar.</>
-              : <>Mejores tiempos de {esPropio ? 'tus' : 'sus'} carreras verificadas.</>}</div>
+              ? <>{t('En blanco, tiempos de carreras verificadas. Con la etiqueta')} <span className="marca-origen">{t('Entreno')}</span>, {esPropio ? t('tiempos de entrenamiento apuntados por ti, sin verificar.') : t('tiempos de entrenamiento apuntados por el atleta, sin verificar.')}</>
+              : <>{esPropio ? t('Mejores tiempos de tus carreras verificadas.') : t('Mejores tiempos de sus carreras verificadas.')}</>}</div>
           </div>
         )
       )}
 
       {pestana === 'entrenos' && (
         entrenos.length === 0
-          ? <div className="pv-vacio">{esPropio ? 'Aún no has registrado entrenos. Hazlo desde la pestaña Entrenos de abajo.' : 'No tiene entrenos que puedas ver.'}</div>
+          ? <div className="pv-vacio">{esPropio ? t('Aún no has registrado entrenos. Hazlo desde la pestaña Entrenos de abajo.') : t('No tiene entrenos que puedas ver.')}</div>
           : <div className="lista">{entrenos.map(e => <EntrenoFila key={e.id} e={e} propio={esPropio} onCambio={recargarEntrenos} />)}</div>
       )}
 
@@ -216,28 +219,28 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
         <div>
           {esPropio && (
             <div className="carreras-botones">
-              <button className="btn-match btn-sm" onClick={() => onAnadirCarrera?.()}><Upload size={16} /> Sube una carrera</button>
-              <button className="btn-secondary btn-sm" onClick={onAnadirProxima}><CalendarPlus size={16} /> Próxima carrera</button>
+              <button className="btn-match btn-sm" onClick={() => onAnadirCarrera?.()}><Upload size={16} /> {t('Sube una carrera')}</button>
+              <button className="btn-secondary btn-sm" onClick={onAnadirProxima}><CalendarPlus size={16} /> {t('Próxima carrera')}</button>
             </div>
           )}
 
-          {(esPropio || proximasVisibles.length > 0) && <div className="section-label">Próximas carreras</div>}
-          {esPropio && proximas.length === 0 && <div className="pareja-vacia" style={{ paddingTop: 0 }}>Apunta las carreras a las que vas a ir: otros atletas lo verán y podrán proponerte hacer pareja.</div>}
+          {(esPropio || proximasVisibles.length > 0) && <div className="section-label">{t('Próximas carreras')}</div>}
+          {esPropio && proximas.length === 0 && <div className="pareja-vacia" style={{ paddingTop: 0 }}>{t('Apunta las carreras a las que vas a ir: otros atletas lo verán y podrán proponerte hacer pareja.')}</div>}
           {proximasVisibles.length > 0 && (
             <div className="lista">{proximasVisibles.map(p => <ProximaFila key={p.id} p={p} propio={esPropio} onCambio={recargarProximas} onSubirCertificado={onAnadirCarrera} />)}</div>
           )}
 
-          <div className="section-label">Historial</div>
-          {cargando && <div className="pv-vacio">Cargando…</div>}
+          <div className="section-label">{t('Historial')}</div>
+          {cargando && <div className="pv-vacio">{t('Cargando…')}</div>}
           {!cargando && visibles.length === 0 && (
-            <div className="pareja-vacia" style={{ paddingTop: 0 }}>{esPropio ? 'Sube el certificado de tus carreras y aquí tendrás tu historial. Tu mejor tiempo aparecerá destacado.' : 'Todavía no tiene carreras verificadas públicas.'}</div>
+            <div className="pareja-vacia" style={{ paddingTop: 0 }}>{esPropio ? t('Sube el certificado de tus carreras y aquí tendrás tu historial. Tu mejor tiempo aparecerá destacado.') : t('Todavía no tiene carreras verificadas públicas.')}</div>
           )}
           {visibles.map(r => (
             <div key={r.id} className="carrera">
               <div className="carrera-top">
                 <div style={{ minWidth: 0 }}>
-                  <div className="carrera-nombre">{r.carrera}{r.id === mejorId && <span className="tag acento tag-mejor">Mejor</span>}</div>
-                  <div className="carrera-sub">{[fechaCarrera(r.fecha), r.division, r.categoria].filter(Boolean).join(' · ')}</div>
+                  <div className="carrera-nombre">{nombreCarrera(r)}{r.id === mejorId && <span className="tag acento tag-mejor">{t('Mejor')}</span>}</div>
+                  <div className="carrera-sub">{[fechaCarrera(r.fecha), t(r.division), r.categoria].filter(Boolean).join(' · ')}</div>
                 </div>
                 <div>
                   <div className="carrera-tiempo">{r.tiempo}</div>
@@ -248,11 +251,11 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
                 <span className="carrera-acciones">
                   {esPropio && (
                     <button className="vis-toggle" disabled={borrando === r.id} onClick={async () => { if (await cambiarVisibilidadCarrera(r.id, r.visibilidad === 'privado' ? 'publico' : 'privado')) await recargar() }}>
-                      {r.visibilidad === 'privado' ? <><Lock size={13} /> Solo yo</> : <><Globe size={13} /> Pública</>}
+                      {r.visibilidad === 'privado' ? <><Lock size={13} /> {t('Solo yo')}</> : <><Globe size={13} /> {t('Pública')}</>}
                     </button>
                   )}
-                  {enlaces[r.id] && <a href={enlaces[r.id]} target="_blank" rel="noopener noreferrer">Certificado <ArrowUpRight size={14} /></a>}
-                  {esPropio && <button className="video-borrar" disabled={borrando === r.id} onClick={() => borrar(r)}>{borrando === r.id ? 'Borrando…' : 'Borrar'}</button>}
+                  {enlaces[r.id] && <a href={enlaces[r.id]} target="_blank" rel="noopener noreferrer">{t('Certificado')} <ArrowUpRight size={14} /></a>}
+                  {esPropio && <button className="video-borrar" disabled={borrando === r.id} onClick={() => borrar(r)}>{borrando === r.id ? t('Borrando…') : t('Borrar')}</button>}
                 </span>
               </div>
             </div>

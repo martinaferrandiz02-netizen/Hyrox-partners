@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { normalizar } from './certificado'
-import { EN_ESPANOL, nombreCiudad } from './ciudades'
+import { nombreCiudad, nombresCiudad } from './ciudades'
+import { idioma, t } from './i18n'
 
-let pais
-try { pais = new Intl.DisplayNames(['es'], { type: 'region' }) } catch { pais = null }
-const nombrePais = (cc) => (pais ? pais.of(cc) : cc)
+const paises = {}
+const nombrePais = (cc) => {
+  const l = idioma()
+  try { paises[l] ||= new Intl.DisplayNames([l], { type: 'region' }); return paises[l].of(cc) } catch { return cc }
+}
 
 let cache = null
 function useCiudades() {
@@ -13,8 +16,7 @@ function useCiudades() {
     if (cache) return
     import('./data/ciudades-europa.json').then(m => {
       cache = m.default.map(([nombre, cc]) => {
-        const es = EN_ESPANOL[nombre]
-        return { nombre, cc, claves: [normalizar(nombre), es ? normalizar(es) : null].filter(Boolean) }
+        return { nombre, cc, claves: [...new Set(nombresCiudad(nombre).map(normalizar))] }
       })
       setLista(cache)
     })
@@ -69,7 +71,7 @@ export function CampoCiudad({ valor, onChange }) {
         onChange={e => { setTexto(e.target.value); onChange(''); setAbierto(true); setActivo(0) }}
         onFocus={() => setAbierto(true)}
         onKeyDown={teclas}
-        placeholder="Empieza a escribir tu ciudad…"
+        placeholder={t('Empieza a escribir tu ciudad…')}
         autoComplete="off"
       />
       {abierto && sugerencias.length > 0 && (
@@ -82,7 +84,7 @@ export function CampoCiudad({ valor, onChange }) {
         </ul>
       )}
       {abierto && ciudades && normalizar(texto).length >= 2 && sugerencias.length === 0 && (
-        <div className="ciudad-lista vacia">No encontramos esa ciudad en Europa</div>
+        <div className="ciudad-lista vacia">{t('No encontramos esa ciudad en Europa')}</div>
       )}
     </div>
   )
