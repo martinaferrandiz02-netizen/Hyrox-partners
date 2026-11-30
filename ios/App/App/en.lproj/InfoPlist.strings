@@ -1,0 +1,4 @@
+/* Textos de permisos (en) */
+"NSCameraUsageDescription" = "Pairx uses the camera to record your technique videos and take a photo of your certificate.";
+"NSMicrophoneUsageDescription" = "Pairx uses the microphone when recording your technique videos.";
+"NSPhotoLibraryUsageDescription" = "Pairx accesses your photo library to upload videos, your profile photo and certificates.";

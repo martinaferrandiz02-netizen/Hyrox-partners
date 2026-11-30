@@ -1,0 +1,4 @@
+/* Textos de permisos (fr) */
+"NSCameraUsageDescription" = "Pairx utilise l'appareil photo pour filmer tes vidéos de technique et photographier ton certificat.";
+"NSMicrophoneUsageDescription" = "Pairx utilise le micro pour enregistrer tes vidéos de technique.";
+"NSPhotoLibraryUsageDescription" = "Pairx accède à ta photothèque pour importer des vidéos, ta photo de profil et tes certificats.";

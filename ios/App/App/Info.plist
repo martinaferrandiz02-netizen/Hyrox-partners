@@ -12,6 +12,13 @@
 	<false/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+		<string>en</string>
+		<string>fr</string>
+		<string>it</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Pairx</string>
 	<key>CFBundleExecutable</key>

@@ -1,0 +1,4 @@
+/* Textos de permisos (es) */
+"NSCameraUsageDescription" = "Pairx usa la cámara para grabar tus vídeos de técnica y hacer foto a tu certificado.";
+"NSMicrophoneUsageDescription" = "Pairx usa el micrófono al grabar tus vídeos de técnica.";
+"NSPhotoLibraryUsageDescription" = "Pairx accede a tu galería para subir vídeos, tu foto de perfil y certificados.";
