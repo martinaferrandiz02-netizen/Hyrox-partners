@@ -29,6 +29,8 @@ body { background: #1a1a1a; display: flex; justify-content: center; align-items:
   .app { display: block; padding: 0; height: 100%; overflow: hidden; }
   .phone { width: 100vw; height: 100dvh; border: none; border-radius: 0; padding-top: env(safe-area-inset-top); }
   * { overscroll-behavior: none; }
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+  .screen { overscroll-behavior-y: contain; }
 }
 
 .screen {
@@ -198,7 +200,7 @@ button.fila, .fila.tocable { cursor: pointer; }
 .buscador { margin-bottom: 16px; }
 .buscador-row { display: flex; gap: 10px; }
 .campo-busqueda { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--sub); }
-.buscador-input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-size: 15px; }
+.buscador-input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-size: 16px; }
 .buscador-input::placeholder { color: var(--sub); }
 .filtro-btn { width: 46px; height: 46px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--text); cursor: pointer; }
 .filtro-btn.active { border-color: var(--accent); color: var(--accent); }
@@ -253,7 +255,7 @@ button.fila, .fila.tocable { cursor: pointer; }
 input:not([type=checkbox]):not([type=file]), select, textarea, .hoja-texto {
   width: 100%; height: 48px; padding: 0 14px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  color: var(--text); font-size: 15px; outline: none;
+  color: var(--text); font-size: 16px; outline: none;
 }
 textarea, .hoja-texto { height: auto; min-height: 96px; padding: 12px 14px; resize: vertical; line-height: 1.45; }
 input:focus, select:focus, textarea:focus { border-color: #5a5a5a; }
@@ -433,7 +435,7 @@ input[type=date] { color-scheme: dark; }
 .stats strong { text-transform: uppercase; }
 .chat-header .fila-sub { display: block; }
 .perfil-form label { position: relative; }
-.perfil-form label input, .perfil-form label select, .perfil-form label textarea { font-family: var(--sans); font-weight: 400; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
+.perfil-form label input, .perfil-form label select, .perfil-form label textarea { font-family: var(--sans); font-weight: 400; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--text); }
 .perfil-form label > span:not([class]) { position: absolute; top: 0; right: 0; font-size: 13px; }
 
 /* ───────── Entrenos ───────── */
@@ -513,7 +515,7 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .acceso-ayuda { font-size: 13px; color: var(--sub); line-height: 1.45; }
 /* Contraseña con ojo y requisitos */
 .campo-contrasena { position: relative; display: block; width: 100%; text-transform: none; letter-spacing: 0; font-family: var(--sans); }
-.campo-contrasena input:not([type=checkbox]) { padding-right: 48px; font-family: var(--sans); font-weight: 400; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
+.campo-contrasena input:not([type=checkbox]) { padding-right: 48px; font-family: var(--sans); font-weight: 400; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--text); }
 .campo-contrasena button { position: absolute; top: 0; right: 0; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--sub); cursor: pointer; }
 .requisitos { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 2px 2px 4px; text-transform: none; letter-spacing: 0; font-family: var(--sans); }
 .requisitos li { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--sub-2); }
@@ -541,7 +543,7 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .aviso-nombre b { color: var(--text); }
 .upload-drop { text-transform: none; }
 .perfil-form label.campo-busqueda { flex-direction: row; align-items: center; gap: 10px; text-transform: none; letter-spacing: 0; font-family: var(--sans); }
-.perfil-form label.campo-busqueda input.buscador-input:not([type=checkbox]) { height: auto; padding: 0; background: none; border: none; font-size: 15px; }
+.perfil-form label.campo-busqueda input.buscador-input:not([type=checkbox]) { height: auto; padding: 0; background: none; border: none; font-size: 16px; }
 
 /* Buscar: carreras con gente buscando pareja */
 .carreras-pareja { margin: 4px 0 18px; }
