@@ -80,7 +80,7 @@ export function NuevaProxima({ yoId, cerrar, guardado, titulo = 'Próxima carrer
   }
   return (
     <div className="screen">
-      {textoCerrar ? <div className="topbar"><span /><button className="link-btn apagado" onClick={cerrar}>{textoCerrar}</button></div> : <Volver onClick={cerrar} />}
+      {textoCerrar ? <div className="topbar"><span /><button className="link-btn saltar" onClick={cerrar}>{textoCerrar}</button></div> : <Volver onClick={cerrar} />}
       <div className="screen-title">{titulo}</div>
       <div className="screen-sub">{subtitulo}</div>
       <SelectorCarrera cuando="futuras" elegida={elegida} onElegir={setElegida} />

@@ -87,6 +87,7 @@ body { background: #1a1a1a; display: flex; justify-content: center; align-items:
   display: inline-flex; align-items: center; gap: 4px;
 }
 .link-btn.apagado { color: var(--sub); }
+.link-btn.saltar { font-size: 15px; padding: 10px 0 10px 16px; }
 .match-actions, .swipe-actions, .upload-actions, .pv-acciones { display: flex; gap: 10px; }
 .match-actions > *, .swipe-actions > *, .pv-acciones > * { flex: 1; }
 .upload-actions { justify-content: flex-end; }
