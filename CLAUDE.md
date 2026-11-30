@@ -16,10 +16,19 @@ Fundadora: Martina Ferrandiz. Responsable legal en Alicante (España). Contacto:
 - macOS no distingue mayúsculas: nunca dos archivos que solo difieran en mayúsculas (pasó con `entrenos.js` / `Entrenos.jsx` y `moderacion.js` / `Moderacion.jsx`). `npm run build` lo comprueba antes (scripts/comprobar-nombres.mjs). Los módulos de datos se llaman `datosX.js`.
 - Los SQL de `supabase/*.sql` los ejecuta Martina a mano en el SQL Editor.
 
+## Idiomas
+
+- Español (base), inglés, francés e italiano. Textos en español dentro del código con `t('…')` (`src/i18n.js`); traducciones en `src/idiomas/{en,fr,it}.json` (clave = texto en español). Variables `{nombre}`; plurales `tn(n, '{n} miembro', '{n} miembros')`. Al añadir un texto nuevo, añadir su traducción a los tres JSON.
+- Idioma: el del iPhone (si no es uno de los cuatro, inglés) y selector en Ajustes → Idioma y en la pantalla de acceso (ES · EN · FR · IT). Se guarda en `localStorage` y en la cuenta (`user_metadata.idioma`) para los correos.
+- Los datos se guardan en español (división, sexo, motivos, carreras del calendario) y se traducen al mostrarlos. Carreras del calendario: `nombreCarrera` / `nombreEvento` / `nombrePaisCal` (`datosCarreras.js`); ciudades: `nombreCiudad` (`ciudades.js`).
+- El panel de Moderación (solo admins) se queda en español. Los mensajes de error del servidor (`verificar-certificado`) también.
+- Correos de Supabase con condiciones por `.Data.idioma`; páginas legales `*.en.html`, `*.fr.html`, `*.it.html` (prevalece la española); `urlLegal()` elige la del idioma.
+- iOS: `CFBundleLocalizations` (es, en, fr, it) en Info.plist (sin esto el WebView dice siempre "en") y permisos traducidos en `ios/App/App/<idioma>.lproj/InfoPlist.strings`.
+
 ## Diseño
 
 Estilo "app de running deportiva": limpio, ordenado, profesional. Fondo negro y acento lima.
-Tokens: `--bg #0a0a0a`, `--accent #e8ff3c`, `--surface #141414`, `--line #242424`. Tipografías Barlow Condensed (títulos y números) e Inter. Iconos lucide-react. Listas con líneas finas (`.fila`), franja de estadísticas (`.stats`), pestañas subrayadas. La pantalla no se mueve ni en horizontal ni en vertical (layout bloqueado).
+Tokens: `--bg #0a0a0a`, `--accent #e8ff3c`, `--surface #141414`, `--line #242424`. Tipografías Barlow Condensed (títulos y números) e Inter. Iconos lucide-react. Listas con líneas finas (`.fila`), franja de estadísticas (`.stats`), pestañas subrayadas. La pantalla no se mueve ni en horizontal ni en vertical (layout bloqueado): sin zoom (viewport `maximum-scale=1, user-scalable=no`), campos de texto a 16 px como mínimo (iOS hace zoom con menos), `ios.scrollEnabled: false` en capacitor.config.json.
 
 ## Decisiones de producto (no cambiar sin preguntar)
 
