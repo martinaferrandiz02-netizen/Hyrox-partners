@@ -1,17 +1,19 @@
-<!-- Asunto: Confirma tu nuevo email en Pairx -->
-<div style="margin:0;padding:0;background:#0a0a0a;">
+<!-- Asunto (pégalo en "Subject"): {{ if not .Data.idioma }}Confirma tu nuevo email en Pairx{{ else if eq .Data.idioma "en" }}Confirm your new email on Pairx{{ else if eq .Data.idioma "fr" }}Confirme ton nouvel e-mail sur Pairx{{ else if eq .Data.idioma "it" }}Conferma la tua nuova email su Pairx{{ else }}Confirma tu nuevo email en Pairx{{ end }} -->
+<!-- Si Supabase no admite condiciones en el asunto, usa este: Confirma tu nuevo email en Pairx / Confirm your new email on Pairx -->
+<!-- El idioma sale de la cuenta (user_metadata.idioma: es, en, fr, it). Sin idioma guardado: español. -->
+<div lang="{{ if .Data.idioma }}{{ .Data.idioma }}{{ else }}es{{ end }}" style="margin:0;padding:0;background:#0a0a0a;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#141414;border:1px solid #242424;border-radius:16px;">
 <tr><td style="padding:32px 28px 8px;">
 <img src="https://pairx-app.vercel.app/icon-192.png" width="56" height="56" alt="Pairx" style="display:block;border-radius:12px;border:0;">
 </td></tr>
-<tr><td style="padding:16px 28px 0;color:#ffffff;font-size:26px;font-weight:800;line-height:1.2;text-transform:uppercase;letter-spacing:0.5px;">Cambio de email</td></tr>
-<tr><td style="padding:12px 28px 0;color:#a3a3a3;font-size:15px;line-height:1.55;">Has pedido cambiar el email de tu cuenta de Pairx a {{ .NewEmail }}. Confírmalo para que el cambio se aplique.</td></tr>
+<tr><td style="padding:16px 28px 0;color:#ffffff;font-size:26px;font-weight:800;line-height:1.2;text-transform:uppercase;letter-spacing:0.5px;">{{ if not .Data.idioma }}Cambio de email{{ else if eq .Data.idioma "en" }}Email change{{ else if eq .Data.idioma "fr" }}Changement d'e-mail{{ else if eq .Data.idioma "it" }}Cambio email{{ else }}Cambio de email{{ end }}</td></tr>
+<tr><td style="padding:12px 28px 0;color:#a3a3a3;font-size:15px;line-height:1.55;">{{ if not .Data.idioma }}Has pedido cambiar el email de tu cuenta de Pairx a {{ .NewEmail }}. Confírmalo para que el cambio se aplique.{{ else if eq .Data.idioma "en" }}You asked to change the email of your Pairx account to {{ .NewEmail }}. Confirm it so the change takes effect.{{ else if eq .Data.idioma "fr" }}Tu as demandé à changer l'e-mail de ton compte Pairx pour {{ .NewEmail }}. Confirme-le pour que le changement s'applique.{{ else if eq .Data.idioma "it" }}Hai chiesto di cambiare l’email del tuo account Pairx in {{ .NewEmail }}. Confermala perché la modifica abbia effetto.{{ else }}Has pedido cambiar el email de tu cuenta de Pairx a {{ .NewEmail }}. Confírmalo para que el cambio se aplique.{{ end }}</td></tr>
 <tr><td style="padding:28px 28px 8px;">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e8ff3c;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:15px;padding:14px 26px;border-radius:999px;">Confirmar nuevo email</a>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e8ff3c;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:15px;padding:14px 26px;border-radius:999px;">{{ if not .Data.idioma }}Confirmar nuevo email{{ else if eq .Data.idioma "en" }}Confirm new email{{ else if eq .Data.idioma "fr" }}Confirmer le nouvel e-mail{{ else if eq .Data.idioma "it" }}Conferma la nuova email{{ else }}Confirmar nuevo email{{ end }}</a>
 </td></tr>
-<tr><td style="padding:16px 28px 28px;color:#6b6b6b;font-size:12px;line-height:1.5;">Si no lo has pedido tú, escríbenos a hello.pairx@gmail.com.</td></tr>
+<tr><td style="padding:16px 28px 28px;color:#6b6b6b;font-size:12px;line-height:1.5;">{{ if not .Data.idioma }}Si no lo has pedido tú, escríbenos a hello.pairx@gmail.com.{{ else if eq .Data.idioma "en" }}If you didn't request this, write to us at hello.pairx@gmail.com.{{ else if eq .Data.idioma "fr" }}Si tu n'as rien demandé, écris-nous à hello.pairx@gmail.com.{{ else if eq .Data.idioma "it" }}Se non l’hai richiesto tu, scrivici a hello.pairx@gmail.com.{{ else }}Si no lo has pedido tú, escríbenos a hello.pairx@gmail.com.{{ end }}</td></tr>
 </table>
 <p style="color:#6b6b6b;font-size:12px;margin:18px 0 0;font-family:Helvetica,Arial,sans-serif;">Pairx · <a href="mailto:hello.pairx@gmail.com" style="color:#6b6b6b;">hello.pairx@gmail.com</a></p>
 </td></tr></table></div>
