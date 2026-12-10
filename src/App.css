@@ -582,3 +582,30 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .idiomas-compacto { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
 .idiomas-compacto button { background: none; border: none; padding: 8px 10px; cursor: pointer; color: var(--sub-2); font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .08em; }
 .idiomas-compacto button.activo { color: var(--accent); }
+
+/* ───────── Sin tiempo verificado: primeros pasos y próxima carrera ───────── */
+.stats strong.texto { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.25; letter-spacing: 0; text-transform: none; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tarjeta-proxima { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tp-cabecera { display: flex; align-items: center; gap: 6px; color: var(--accent); font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.tp-nombre { margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.tp-pie { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: var(--sub); font-size: 14px; }
+.tp-pie strong { color: var(--text); font-family: var(--display); font-size: 18px; letter-spacing: .02em; }
+.tp-busca { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; }
+.pasos { margin-top: 18px; }
+.pasos-cabecera { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+.pasos-cuenta { color: var(--accent); }
+.pasos-barra { height: 4px; margin: 8px 0 6px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.pasos-barra i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.paso { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.paso:disabled { cursor: default; }
+.paso-icono { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); }
+.paso.hecho .paso-icono { background: var(--accent); border-color: var(--accent); color: #0a0a0a; }
+.paso-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.paso-titulo { font-weight: 600; font-size: 15px; }
+.paso.hecho .paso-titulo { color: var(--sub); text-decoration: line-through; }
+.paso-sub { color: var(--sub); font-size: 13px; line-height: 1.35; }
+.paso-flecha { flex: none; color: var(--sub); }
+.aviso-verificar { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 14px; border: 1px solid var(--accent); border-radius: 14px; background: rgba(232, 255, 60, .06); color: var(--accent); text-align: left; font: inherit; cursor: pointer; }
+.aviso-verificar > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.aviso-verificar strong { font-size: 15px; }
+.aviso-verificar span span { color: var(--sub); font-size: 13px; line-height: 1.35; }

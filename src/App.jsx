@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Activity, ArrowUpRight, BadgeCheck, Check, ChevronLeft, ChevronRight, Flag, House, Inbox, MapPin, MessageCircle, Plus, Search, SlidersHorizontal, Ticket, Trophy, User, Users, X } from 'lucide-react'
 import { Entrenos } from './Entrenos'
 import { NuevaProxima } from './Carreras'
-import { fechasCarrera, nombreCarrera, useBuscanPareja } from './datosCarreras'
+import { fechasCarrera, nombreCarrera, useBuscanPareja, useProximas } from './datosCarreras'
+import { PrimerosPasos, TarjetaProxima } from './Empezar'
 import './App.css'
 import { Acceso, FormPerfil, NuevaContrasena } from './Auth'
 import { supabase } from './supabase'
@@ -73,7 +74,7 @@ export default function App() {
     titulo="Añade tu carrera más reciente" subtitulo="Sube el certificado y nosotros leemos tus tiempos. Así tu perfil tendrá tu marca verificada desde el primer día." />
   else if (bienvenida === 'proxima') contenido = <NuevaProxima yoId={perfil.id} cerrar={() => setBienvenida(null)} guardado={() => setBienvenida(null)} textoCerrar="Ahora no"
     titulo="¿Cuál es tu próxima carrera?" subtitulo="Apúntala y otros atletas que van a la misma podrán encontrarte para hacer pareja." />
-  else return <Pairx key={idiomaApp} perfil={perfil} setPerfil={setPerfil} />
+  else return <Pairx key={idiomaApp} perfil={perfil} setPerfil={setPerfil} empezar={setBienvenida} />
 
   return <div className="app"><div className="phone"><div className="notch"></div>{contenido}</div></div>
 }
@@ -90,7 +91,7 @@ function CuentaSuspendida() {
   )
 }
 
-function Pairx({ perfil, setPerfil }) {
+function Pairx({ perfil, setPerfil, empezar }) {
   const [pantalla, setPantalla] = useState('inicio')
   const [subPantalla, setSubPantalla] = useState('buscar')
   const [indice, setIndice] = useState(0)
@@ -180,7 +181,7 @@ function Pairx({ perfil, setPerfil }) {
     <div className="app">
       <div className="phone">
         <div className="notch"></div>
-        {pantalla === 'inicio' && <Inicio pareja={pareja} yo={yo} perfil={perfil} ranking={ranking} dejarPareja={dejarPareja} buscarPareja={()=>irA('parejas')} />}
+        {pantalla === 'inicio' && <Inicio pareja={pareja} yo={yo} perfil={perfil} ranking={ranking} dejarPareja={dejarPareja} buscarPareja={()=>irA('parejas')} empezar={empezar} />}
         {pantalla === 'entrenos' && <Entrenos yoId={perfil.id} />}
         {pantalla === 'parejas' && (
           <Parejas
@@ -230,8 +231,10 @@ function Pairx({ perfil, setPerfil }) {
 const saludoHora = () => { const h = new Date().getHours(); return h < 14 ? t('Buenos días') : h < 21 ? t('Buenas tardes') : t('Buenas noches') }
 const pos = (n) => n ? `#${n}` : '—'
 
-export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja }) {
+export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja, empezar }) {
   const tParejaSeg = pareja?.verificado ? tiempoSeg(pareja.mejorTiempo) : null
+  const { proximas } = useProximas(perfil.id)
+  const proxima = proximas.find(p => p.fecha >= hoyISO())
   return (
     <div className="screen">
       <div className="saludo">
@@ -239,20 +242,23 @@ export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja 
         <div className="display">{yo.nombre.split(' ')[0]}</div>
       </div>
 
-      <div className="section-label">{t('Tu mejor tiempo')}</div>
-      <div className="kpi">
-        <div className="kpi-valor tiempo">{verTiempo(ranking.miSeg)}</div>
-        <div className="kpi-etiqueta">
-          {ranking.miSeg
-            ? <span className="verificado"><BadgeCheck size={16} /> {t('Verificado')} · {nombreGrupo(ranking.miGrupo)}</span>
-            : <span className="fila-sub">{t('Añade una carrera en tu perfil para tener tu tiempo verificado')}</span>}
+      {ranking.miSeg ? <>
+        <div className="section-label">{t('Tu mejor tiempo')}</div>
+        <div className="kpi">
+          <div className="kpi-valor tiempo">{verTiempo(ranking.miSeg)}</div>
+          <div className="kpi-etiqueta"><span className="verificado"><BadgeCheck size={16} /> {t('Verificado')} · {nombreGrupo(ranking.miGrupo)}</span></div>
         </div>
-      </div>
-      <div className="stats">
-        <div><strong>{pos(ranking.posGrupo)}</strong><span>{t('Tu división')}</span></div>
-        <div><strong>{pos(ranking.posCiudad)}</strong><span>{nombreCiudad(perfil.ciudad)}</span></div>
-        <div><strong className={ranking.topPct ? 'acento' : ''}>{ranking.topPct ? `${ranking.topPct}%` : '—'}</strong><span>{t('Top')}</span></div>
-      </div>
+        <div className="stats">
+          <div><strong>{pos(ranking.posGrupo)}</strong><span>{t('Tu división')}</span></div>
+          <div><strong>{pos(ranking.posCiudad)}</strong><span>{nombreCiudad(perfil.ciudad)}</span></div>
+          <div><strong className={ranking.topPct ? 'acento' : ''}>{ranking.topPct ? `${ranking.topPct}%` : '—'}</strong><span>{t('Top')}</span></div>
+        </div>
+        {proxima && <TarjetaProxima p={proxima} />}
+      </> : <>
+        {proxima && <TarjetaProxima p={proxima} />}
+        <PrimerosPasos tieneProxima={Boolean(proxima)} tienePareja={Boolean(pareja)}
+          onProxima={() => empezar('proxima')} onCertificado={() => empezar('carrera')} onPareja={buscarPareja} />
+      </>}
 
       <div className="section-label">{t('Tu pareja de Doubles')}</div>
       <div className="lista">
@@ -262,7 +268,7 @@ export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja 
             <div className="fila-titulo">{yo.nombre}</div>
             <div className="fila-sub">{t('Tú')}</div>
           </div>
-          <div className="fila-valor">{verTiempo(ranking.miSeg)}</div>
+          {ranking.miSeg && <div className="fila-valor">{verTiempo(ranking.miSeg)}</div>}
         </div>
         {pareja ? (
           <div className="fila">
@@ -271,7 +277,7 @@ export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja 
               <div className="fila-titulo">{pareja.nombre}</div>
               <div className="fila-sub">{pareja.mutua ? <><Check size={14} /> {t('Pareja confirmada')}</> : t('Esperando a que {nombre} te elija', { nombre: pareja.nombre.split(' ')[0] })}</div>
             </div>
-            <div className="fila-valor">{verTiempo(tParejaSeg)}</div>
+            {tParejaSeg && <div className="fila-valor">{verTiempo(tParejaSeg)}</div>}
           </div>
         ) : (
           <div className="pareja-vacia">{t('Aún no tienes pareja. Búscala en')} <strong>{t('Parejas')}</strong> {t('y elígela desde el chat.')}</div>
@@ -428,8 +434,12 @@ function Parejas({ subPantalla, setSubPantalla, indice, setIndice, filtros, setF
                   </div>
                 )}
                 <div className="stats">
-                  <div><strong className={candidato.verificado && candidato.mejorTiempo ? 'acento' : ''}>{candidato.verificado && candidato.mejorTiempo ? candidato.mejorTiempo : '—'}</strong><span>{t('Mejor tiempo')}</span></div>
-                  <div><strong>{candidato.division ? t(candidato.division) : '—'}</strong><span>{t('División')}</span></div>
+                  {candidato.verificado && candidato.mejorTiempo
+                    ? <div><strong className="acento">{candidato.mejorTiempo}</strong><span>{t('Mejor tiempo')}</span></div>
+                    : <div><strong className="texto">{t('Por verificar')}</strong><span>{t('Mejor tiempo')}</span></div>}
+                  {candidato.division
+                    ? <div><strong>{t(candidato.division)}</strong><span>{t('División')}</span></div>
+                    : <div><strong className="texto">{candidato.compitio ? t('Ya ha competido') : t('Debutante')}</strong><span>{t('Experiencia')}</span></div>}
                   <div><strong>{candidato.categoria}</strong><span>{t('Categoría')}</span></div>
                 </div>
                 <div className="atleta-tags">

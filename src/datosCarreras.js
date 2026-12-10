@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import CALENDARIO from './data/calendario.json'
 import { supabase } from './supabase'
-import { idioma, locale, t } from './i18n'
+import { idioma, locale, t, tn } from './i18n'
 
 export const hoyISO = () => new Date().toISOString().slice(0, 10)
 const sinAcentos = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -161,4 +161,11 @@ export function useBuscanPareja(yoId) {
     .map(c => ({ ...c, n: c.usuarios.size }))
     .sort((a, b) => (b.mia - a.mia) || a.fecha.localeCompare(b.fecha))
   return { porUsuario, carreras: listaCarreras, recargar }
+}
+
+// Días que faltan para una fecha ISO (0 = hoy)
+export const diasHasta = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(hoyISO() + 'T00:00:00')) / 86400000)
+export const textoFaltan = (iso) => {
+  const d = diasHasta(iso)
+  return d <= 0 ? t('Es hoy') : tn(d, 'Falta {n} día', 'Faltan {n} días')
 }

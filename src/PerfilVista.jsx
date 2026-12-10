@@ -10,7 +10,7 @@ import { EntrenoFila } from './Entrenos'
 import { listaSeguimientos, mejoresDeEntrenos, useContadores, useEntrenos, useSeguir } from './datosEntrenos'
 import { Volver } from './Volver'
 import { ProximaFila } from './Carreras'
-import { cambiarVisibilidadCarrera, nombreCarrera, useProximas } from './datosCarreras'
+import { cambiarVisibilidadCarrera, hoyISO, nombreCarrera, textoFaltan, useProximas } from './datosCarreras'
 import { aSegundos, formatoParcial } from './certificado'
 import { locale, t } from './i18n'
 
@@ -119,6 +119,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
     </button>
   )
   const verificado = perfil.certificado_estado === 'verificado'
+  const proximaVista = proximas.find(p => p.fecha >= hoyISO())
   const enlaces = useEnlacesCertificado(esPropio || verCertificados ? visibles : [])
   const anadir = <button className="link-btn" onClick={onAnadirCarrera}><Plus size={16} /> {t('Añadir carrera')}</button>
 
@@ -156,11 +157,31 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
       </div>
 
       {/* Lo importante, a primera vista */}
-      <div className="stats">
-        <div><strong className={verificado && perfil.mejor_tiempo ? 'acento' : ''}>{verificado && perfil.mejor_tiempo ? perfil.mejor_tiempo : '—'}</strong><span>{t('Mejor tiempo')}</span></div>
-        <div><strong>{verificado && perfil.division ? t(perfil.division) : '—'}</strong><span>{t('División')}</span></div>
-        <div><strong>{verificadas.length}</strong><span>{verificadas.length === 1 ? t('Carrera') : t('Carreras')}</span></div>
-      </div>
+      {verificado && perfil.mejor_tiempo ? (
+        <div className="stats">
+          <div><strong className="acento">{perfil.mejor_tiempo}</strong><span>{t('Mejor tiempo')}</span></div>
+          <div><strong>{perfil.division ? t(perfil.division) : perfil.categoria}</strong><span>{perfil.division ? t('División') : t('Categoría')}</span></div>
+          <div><strong>{verificadas.length}</strong><span>{verificadas.length === 1 ? t('Carrera') : t('Carreras')}</span></div>
+        </div>
+      ) : (
+        // Sin tiempo verificado: lo que sí hay (próxima carrera, entrenos), sin guiones
+        <div className="stats">
+          {proximaVista
+            ? <div><strong className="texto">{nombreCarrera(proximaVista)}</strong><span>{textoFaltan(proximaVista.fecha)}</span></div>
+            : <div><strong className="texto">{perfil.compitio ? t('Ya ha competido') : t('Debutante')}</strong><span>{t('Experiencia')}</span></div>}
+          <div><strong>{entrenos.length}</strong><span>{t('Entrenos')}</span></div>
+          {esPropio
+            ? <div><strong>{verificadas.length}</strong><span>{verificadas.length === 1 ? t('Carrera') : t('Carreras')}</span></div>
+            : <div><strong className="texto">{t('Por verificar')}</strong><span>{t('Mejor tiempo')}</span></div>}
+        </div>
+      )}
+      {esPropio && !verificado && (
+        <button type="button" className="aviso-verificar" onClick={() => onAnadirCarrera()}>
+          <Upload size={20} />
+          <span><strong>{t('Verifica tu tiempo')}</strong><span>{t('Sube el certificado de una carrera y tu mejor tiempo aparecerá aquí y en el ranking.')}</span></span>
+          <ChevronRight size={18} />
+        </button>
+      )}
 
       {esPropio ? (
         <div className="pv-acciones">
