@@ -1,4 +1,4 @@
-<!-- Asunto (pégalo en "Subject"): {{ if not .Data.idioma }}Confirma tu cuenta de Pairx{{ else if eq .Data.idioma "en" }}Confirm your Pairx account{{ else if eq .Data.idioma "fr" }}Confirme ton compte Pairx{{ else if eq .Data.idioma "it" }}Conferma il tuo account Pairx{{ else }}Confirma tu cuenta de Pairx{{ end }} -->
+<!-- Asunto (pégalo en "Subject", máx. 255 caracteres): {{$l := or .Data.idioma "es"}}{{if eq $l "en"}}Confirm your Pairx account{{else if eq $l "fr"}}Confirme ton compte Pairx{{else if eq $l "it"}}Conferma il tuo account Pairx{{else}}Confirma tu cuenta de Pairx{{end}} -->
 <!-- Si Supabase no admite condiciones en el asunto, usa este: Confirma tu cuenta de Pairx / Confirm your Pairx account -->
 <!-- El idioma sale de la cuenta (user_metadata.idioma: es, en, fr, it). Sin idioma guardado: español. -->
 <div lang="{{ if .Data.idioma }}{{ .Data.idioma }}{{ else }}es{{ end }}" style="margin:0;padding:0;background:#0a0a0a;">

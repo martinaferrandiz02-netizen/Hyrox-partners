@@ -1,4 +1,4 @@
-<!-- Asunto (pégalo en "Subject"): {{ if not .Data.idioma }}Confirma tu nuevo email en Pairx{{ else if eq .Data.idioma "en" }}Confirm your new email on Pairx{{ else if eq .Data.idioma "fr" }}Confirme ton nouvel e-mail sur Pairx{{ else if eq .Data.idioma "it" }}Conferma la tua nuova email su Pairx{{ else }}Confirma tu nuevo email en Pairx{{ end }} -->
+<!-- Asunto (pégalo en "Subject", máx. 255 caracteres): {{$l := or .Data.idioma "es"}}{{if eq $l "en"}}Confirm your new email{{else if eq $l "fr"}}Confirme ton nouvel e-mail{{else if eq $l "it"}}Conferma la nuova email{{else}}Confirma tu nuevo email{{end}} -->
 <!-- Si Supabase no admite condiciones en el asunto, usa este: Confirma tu nuevo email en Pairx / Confirm your new email on Pairx -->
 <!-- El idioma sale de la cuenta (user_metadata.idioma: es, en, fr, it). Sin idioma guardado: español. -->
 <div lang="{{ if .Data.idioma }}{{ .Data.idioma }}{{ else }}es{{ end }}" style="margin:0;padding:0;background:#0a0a0a;">

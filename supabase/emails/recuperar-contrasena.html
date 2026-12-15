@@ -1,4 +1,4 @@
-<!-- Asunto (pégalo en "Subject"): {{ if not .Data.idioma }}Recupera tu contraseña de Pairx{{ else if eq .Data.idioma "en" }}Reset your Pairx password{{ else if eq .Data.idioma "fr" }}Réinitialise ton mot de passe Pairx{{ else if eq .Data.idioma "it" }}Reimposta la tua password di Pairx{{ else }}Recupera tu contraseña de Pairx{{ end }} -->
+<!-- Asunto (pégalo en "Subject", máx. 255 caracteres): {{$l := or .Data.idioma "es"}}{{if eq $l "en"}}New Pairx password{{else if eq $l "fr"}}Nouveau mot de passe Pairx{{else if eq $l "it"}}Nuova password Pairx{{else}}Nueva contraseña de Pairx{{end}} -->
 <!-- Si Supabase no admite condiciones en el asunto, usa este: Recupera tu contraseña de Pairx / Reset your Pairx password -->
 <!-- El idioma sale de la cuenta (user_metadata.idioma: es, en, fr, it). Sin idioma guardado: español. -->
 <div lang="{{ if .Data.idioma }}{{ .Data.idioma }}{{ else }}es{{ end }}" style="margin:0;padding:0;background:#0a0a0a;">
