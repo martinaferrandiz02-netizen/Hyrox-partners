@@ -74,6 +74,7 @@ Tokens: `--bg #0a0a0a`, `--accent #e8ff3c`, `--surface #141414`, `--line #242424
 
 - Ficha preparada en el doc "Pairx · Ficha de la App Store": 18+, Salud y forma física / Deportes, gratis. No usar la marca de la competición en textos ni palabras clave.
 - Compromiso en las notas de revisión: las denuncias se revisan en menos de 24 h.
+- 1.0.1 (build 17) enviada a revisión el 20-dic-2026, publicación manual. Ficha en es/en/fr/it (subtítulos en Información de la app); capturas solo en español. Notas al revisor con etiquetas en inglés.
 
 ## Moderación
 
