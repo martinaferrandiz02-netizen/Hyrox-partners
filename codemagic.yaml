@@ -40,7 +40,9 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.pairx.app
       node: 22
-      xcode: latest
+      # Xcode 26 a propósito: con Xcode 27 iOS exige "escenas" y Capacitor 7 no las trae (la app se cerraba al abrir, rechazo 1.0.1).
+      # Volver a 'latest' solo después de actualizar a Capacitor 8.5 o superior.
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: Instalar y construir la web
