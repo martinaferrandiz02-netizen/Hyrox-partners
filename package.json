@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "app": "vite build && cap sync",
-    "prebuild": "node scripts/comprobar-nombres.mjs"
+    "prebuild": "node scripts/comprobar-nombres.mjs && node scripts/copiar-calendario.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.9",

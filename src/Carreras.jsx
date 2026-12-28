@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { CalendarClock, Check, ChevronRight, MapPin, Search, Trash2, Upload, Users } from 'lucide-react'
-import { anadirProxima, cambiarBuscaPareja, carrerasDelCalendario, hoyISO, nombreCarrera, nombreEvento, nombrePaisCal, quitarProxima, rangoFechas } from './datosCarreras'
+import { actualizarCalendario, anadirProxima, cambiarBuscaPareja, carrerasDelCalendario, dentroDeUnAno, finCalendario, hoyISO, mesYAno, useCalendario, nombreCarrera, nombreEvento, nombrePaisCal, quitarProxima, rangoFechas } from './datosCarreras'
 import { Volver } from './Volver'
-import { t } from './i18n'
+import { idioma, t, tn } from './i18n'
 
 // Buscador de carreras del calendario. "elegida" = { evento, carrera, fecha }
 export function SelectorCarrera({ cuando, elegida, onElegir, sugeridas = [] }) {
@@ -10,7 +10,11 @@ export function SelectorCarrera({ cuando, elegida, onElegir, sugeridas = [] }) {
   const [otra, setOtra] = useState(false)
   const [nombre, setNombre] = useState('')
   const [fecha, setFecha] = useState('')
-  const lista = carrerasDelCalendario(cuando, texto).slice(0, texto ? 40 : 12)
+  useCalendario()
+  useEffect(actualizarCalendario, [])
+  // Todas: las próximas de los 12 meses siguientes, o todas las ya celebradas
+  const lista = carrerasDelCalendario(cuando, texto)
+  const publicadoHasta = finCalendario()
   const elegirOtra = (n, f) => onElegir(n.trim().length >= 2 && f ? { evento: null, carrera: n.trim(), fecha: f } : null)
 
   if (elegida && !otra) {
@@ -44,14 +48,25 @@ export function SelectorCarrera({ cuando, elegida, onElegir, sugeridas = [] }) {
             <input className="buscador-input" value={texto} onChange={e => setTexto(e.target.value)} placeholder={t('Busca la ciudad')} />
           </label>
           <div className="lista">
-            {lista.map(e => (
-              <button type="button" key={e.id} className="fila" onClick={() => onElegir({ evento: e.id, carrera: e.nombre, fecha: e.inicio, rango: rangoFechas(e.inicio, e.fin) })}>
-                <div className="fila-cuerpo"><div className="fila-titulo">{nombreEvento(e)}</div><div className="fila-sub"><MapPin size={13} /> {nombrePaisCal(e.pais)} · {rangoFechas(e.inicio, e.fin)}</div></div>
-                <ChevronRight size={18} className="fila-chevron" />
-              </button>
+            {lista.length > 0 && (
+              <div className="lista-total">
+                {cuando === 'pasadas' ? tn(lista.length, '{n} carrera', '{n} carreras') : tn(lista.length, '{n} carrera en los próximos 12 meses', '{n} carreras en los próximos 12 meses')}
+              </div>
+            )}
+            {lista.map((e, i) => (
+              <Fragment key={e.id}>
+                {(i === 0 || lista[i - 1].inicio.slice(0, 7) !== e.inicio.slice(0, 7)) && <div className="lista-mes">{mesYAno(e.inicio)}</div>}
+                <button type="button" className="fila" onClick={() => onElegir({ evento: e.id, carrera: e.nombre, fecha: e.inicio, rango: rangoFechas(e.inicio, e.fin) })}>
+                  <div className="fila-cuerpo"><div className="fila-titulo">{nombreEvento(e)}</div><div className="fila-sub"><MapPin size={13} /> {nombrePaisCal(e.pais)} · {rangoFechas(e.inicio, e.fin)}</div></div>
+                  <ChevronRight size={18} className="fila-chevron" />
+                </button>
+              </Fragment>
             ))}
             {lista.length === 0 && <div className="pareja-vacia">{t('No encontramos esa carrera.')}</div>}
           </div>
+          {cuando !== 'pasadas' && publicadoHasta && publicadoHasta < dentroDeUnAno() && (
+            <p className="nota-calendario">{t('El calendario oficial está publicado hasta {mes}. Añadiremos las nuevas carreras en cuanto se anuncien.', { mes: idioma() === 'en' ? mesYAno(publicadoHasta) : mesYAno(publicadoHasta).toLowerCase() })}</p>
+          )}
           <button type="button" className="link-btn apagado" style={{ marginTop: 12 }} onClick={() => { setOtra(true); onElegir(null) }}>{t('Mi carrera no está en la lista')}</button>
         </>
       ) : (

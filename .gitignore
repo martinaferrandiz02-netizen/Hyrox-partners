@@ -26,3 +26,4 @@ dist-ssr
 # Claves de firma: nunca en el repositorio
 *.jks
 *.keystore
+public/calendario.json

@@ -24,14 +24,6 @@
 "fin": "2026-01-25"
 },
 {
-"id": "phoenix-2026-01-29",
-"nombre": "Phoenix 2026",
-"ciudad": "Phoenix",
-"pais": "Estados Unidos",
-"inicio": "2026-01-29",
-"fin": "2026-02-01"
-},
-{
 "id": "auckland-2026-01-29",
 "nombre": "Auckland 2026",
 "ciudad": "Auckland",
@@ -40,11 +32,11 @@
 "fin": "2026-02-01"
 },
 {
-"id": "turín-2026-01-30",
-"nombre": "Turín 2026",
-"ciudad": "Turín",
-"pais": "Italia",
-"inicio": "2026-01-30",
+"id": "phoenix-2026-01-29",
+"nombre": "Phoenix 2026",
+"ciudad": "Phoenix",
+"pais": "Estados Unidos",
+"inicio": "2026-01-29",
 "fin": "2026-02-01"
 },
 {
@@ -52,6 +44,14 @@
 "nombre": "Osaka 2026",
 "ciudad": "Osaka",
 "pais": "Japón",
+"inicio": "2026-01-30",
+"fin": "2026-02-01"
+},
+{
+"id": "turín-2026-01-30",
+"nombre": "Turín 2026",
+"ciudad": "Turín",
+"pais": "Italia",
 "inicio": "2026-01-30",
 "fin": "2026-02-01"
 },
@@ -168,10 +168,10 @@
 "fin": "2026-04-19"
 },
 {
-"id": "varsovia-2026-04-16",
-"nombre": "Varsovia 2026",
-"ciudad": "Varsovia",
-"pais": "Polonia",
+"id": "málaga-2026-04-16",
+"nombre": "Málaga 2026",
+"ciudad": "Málaga",
+"pais": "España",
 "inicio": "2026-04-16",
 "fin": "2026-04-19"
 },
@@ -184,10 +184,10 @@
 "fin": "2026-04-19"
 },
 {
-"id": "málaga-2026-04-16",
-"nombre": "Málaga 2026",
-"ciudad": "Málaga",
-"pais": "España",
+"id": "varsovia-2026-04-16",
+"nombre": "Varsovia 2026",
+"ciudad": "Varsovia",
+"pais": "Polonia",
 "inicio": "2026-04-16",
 "fin": "2026-04-19"
 },
@@ -280,18 +280,18 @@
 "fin": "2026-10-04"
 },
 {
-"id": "toronto-2026-10-01",
-"nombre": "Toronto 2026",
-"ciudad": "Toronto",
-"pais": "Canadá",
-"inicio": "2026-10-01",
-"fin": "2026-10-04"
-},
-{
 "id": "karlsruhe-2026-10-01",
 "nombre": "Karlsruhe 2026",
 "ciudad": "Karlsruhe",
 "pais": "Alemania",
+"inicio": "2026-10-01",
+"fin": "2026-10-04"
+},
+{
+"id": "toronto-2026-10-01",
+"nombre": "Toronto 2026",
+"ciudad": "Toronto",
+"pais": "Canadá",
 "inicio": "2026-10-01",
 "fin": "2026-10-04"
 },
@@ -392,10 +392,10 @@
 "fin": "2026-11-01"
 },
 {
-"id": "düsseldorf-2026-11-11",
-"nombre": "Düsseldorf 2026",
-"ciudad": "Düsseldorf",
-"pais": "Alemania",
+"id": "barcelona-2026-11-11",
+"nombre": "Barcelona 2026",
+"ciudad": "Barcelona",
+"pais": "España",
 "inicio": "2026-11-11",
 "fin": "2026-11-15"
 },
@@ -408,10 +408,10 @@
 "fin": "2026-11-15"
 },
 {
-"id": "barcelona-2026-11-11",
-"nombre": "Barcelona 2026",
-"ciudad": "Barcelona",
-"pais": "España",
+"id": "düsseldorf-2026-11-11",
+"nombre": "Düsseldorf 2026",
+"ciudad": "Düsseldorf",
+"pais": "Alemania",
 "inicio": "2026-11-11",
 "fin": "2026-11-15"
 },
@@ -472,22 +472,6 @@
 "fin": "2026-11-22"
 },
 {
-"id": "singapur-2026-11-26",
-"nombre": "Singapur 2026",
-"ciudad": "Singapur",
-"pais": "Singapur",
-"inicio": "2026-11-26",
-"fin": "2026-11-29"
-},
-{
-"id": "utrecht-2026-11-26",
-"nombre": "Utrecht 2026",
-"ciudad": "Utrecht",
-"pais": "Países Bajos",
-"inicio": "2026-11-26",
-"fin": "2026-11-30"
-},
-{
 "id": "gandhinagar-2026-11-26",
 "nombre": "Gandhinagar 2026",
 "ciudad": "Gandhinagar",
@@ -502,6 +486,22 @@
 "pais": "Sudáfrica",
 "inicio": "2026-11-26",
 "fin": "2026-11-29"
+},
+{
+"id": "singapur-2026-11-26",
+"nombre": "Singapur 2026",
+"ciudad": "Singapur",
+"pais": "Singapur",
+"inicio": "2026-11-26",
+"fin": "2026-11-29"
+},
+{
+"id": "utrecht-2026-11-26",
+"nombre": "Utrecht 2026",
+"ciudad": "Utrecht",
+"pais": "Países Bajos",
+"inicio": "2026-11-26",
+"fin": "2026-11-30"
 },
 {
 "id": "dubái-2026-11-27",
@@ -560,10 +560,10 @@
 "fin": "2026-12-13"
 },
 {
-"id": "kuala-lumpur-2026-12-10",
-"nombre": "Kuala Lumpur 2026",
-"ciudad": "Kuala Lumpur",
-"pais": "Malasia",
+"id": "estocolmo-2026-12-10",
+"nombre": "Estocolmo 2026",
+"ciudad": "Estocolmo",
+"pais": "Suecia",
 "inicio": "2026-12-10",
 "fin": "2026-12-13"
 },
@@ -576,10 +576,10 @@
 "fin": "2026-12-13"
 },
 {
-"id": "estocolmo-2026-12-10",
-"nombre": "Estocolmo 2026",
-"ciudad": "Estocolmo",
-"pais": "Suecia",
+"id": "kuala-lumpur-2026-12-10",
+"nombre": "Kuala Lumpur 2026",
+"ciudad": "Kuala Lumpur",
+"pais": "Malasia",
 "inicio": "2026-12-10",
 "fin": "2026-12-13"
 },
@@ -628,7 +628,7 @@
 "nombre": "Noida 2027",
 "ciudad": "Noida",
 "pais": "India",
-"inicio": "2027-01-15",
+"inicio": "2027-01-16",
 "fin": "2027-01-17"
 },
 {
@@ -684,7 +684,7 @@
 "nombre": "Bilbao 2027",
 "ciudad": "Bilbao",
 "pais": "España",
-"inicio": "2027-02-06",
+"inicio": "2027-02-05",
 "fin": "2027-02-07"
 },
 {
@@ -712,18 +712,18 @@
 "fin": "2027-02-14"
 },
 {
-"id": "katowice-2027-02-19",
-"nombre": "Katowice 2027",
-"ciudad": "Katowice",
-"pais": "Polonia",
-"inicio": "2027-02-19",
-"fin": "2027-02-21"
-},
-{
 "id": "cancún-2027-02-19",
 "nombre": "Cancún 2027",
 "ciudad": "Cancún",
 "pais": "México",
+"inicio": "2027-02-17",
+"fin": "2027-02-21"
+},
+{
+"id": "katowice-2027-02-19",
+"nombre": "Katowice 2027",
+"ciudad": "Katowice",
+"pais": "Polonia",
 "inicio": "2027-02-19",
 "fin": "2027-02-21"
 },
@@ -744,6 +744,14 @@
 "fin": "2027-02-28"
 },
 {
+"id": "shanghái-2027-02-26",
+"nombre": "Shanghái 2027",
+"ciudad": "Shanghái",
+"pais": "China",
+"inicio": "2027-02-26",
+"fin": "2027-02-28"
+},
+{
 "id": "malinas-2027-03-03",
 "nombre": "Malinas 2027",
 "ciudad": "Malinas",
@@ -756,6 +764,14 @@
 "nombre": "Hanói 2027",
 "ciudad": "Hanói",
 "pais": "Vietnam",
+"inicio": "2027-03-06",
+"fin": "2027-03-07"
+},
+{
+"id": "santiago-de-chile-2027-03-06",
+"nombre": "Santiago de Chile 2027",
+"ciudad": "Santiago de Chile",
+"pais": "Chile",
 "inicio": "2027-03-06",
 "fin": "2027-03-07"
 },
@@ -792,6 +808,14 @@
 "fin": "2027-03-21"
 },
 {
+"id": "buenos-aires-2027-03-20",
+"nombre": "Buenos Aires 2027",
+"ciudad": "Buenos Aires",
+"pais": "Argentina",
+"inicio": "2027-03-19",
+"fin": "2027-03-21"
+},
+{
 "id": "guadalajara-2027-03-19",
 "nombre": "Guadalajara 2027",
 "ciudad": "Guadalajara",
@@ -800,12 +824,12 @@
 "fin": "2027-03-21"
 },
 {
-"id": "buenos-aires-2027-03-20",
-"nombre": "Buenos Aires 2027",
-"ciudad": "Buenos Aires",
-"pais": "Argentina",
-"inicio": "2027-03-20",
-"fin": "2027-03-21"
+"id": "ciudad-del-cabo-2027-03-26",
+"nombre": "Ciudad del Cabo 2027",
+"ciudad": "Ciudad del Cabo",
+"pais": "Sudáfrica",
+"inicio": "2027-03-25",
+"fin": "2027-03-28"
 },
 {
 "id": "copenhague-2027-03-25",
@@ -820,14 +844,6 @@
 "nombre": "Miami Beach 2027",
 "ciudad": "Miami Beach",
 "pais": "Estados Unidos",
-"inicio": "2027-03-26",
-"fin": "2027-03-28"
-},
-{
-"id": "ciudad-del-cabo-2027-03-26",
-"nombre": "Ciudad del Cabo 2027",
-"ciudad": "Ciudad del Cabo",
-"pais": "Sudáfrica",
 "inicio": "2027-03-26",
 "fin": "2027-03-28"
 },
@@ -892,7 +908,7 @@
 "nombre": "Málaga 2027",
 "ciudad": "Málaga",
 "pais": "España",
-"inicio": "2027-04-14",
+"inicio": "2027-04-15",
 "fin": "2027-04-18"
 },
 {
@@ -936,10 +952,26 @@
 "fin": "2027-04-25"
 },
 {
+"id": "londres-olympia-2027-04-24",
+"nombre": "Londres Olympia 2027",
+"ciudad": "Londres Olympia",
+"pais": "Reino Unido",
+"inicio": "2027-04-24",
+"fin": "2027-05-02"
+},
+{
 "id": "cracovia-2027-05-07",
 "nombre": "Cracovia 2027",
 "ciudad": "Cracovia",
 "pais": "Polonia",
+"inicio": "2027-05-07",
+"fin": "2027-05-09"
+},
+{
+"id": "minneapolis-2027-05-07",
+"nombre": "Minneapolis 2027",
+"ciudad": "Minneapolis",
+"pais": "Estados Unidos",
 "inicio": "2027-05-07",
 "fin": "2027-05-09"
 },
@@ -950,14 +982,6 @@
 "pais": "Brasil",
 "inicio": "2027-05-08",
 "fin": "2027-05-09"
-},
-{
-"id": "bengaluru-2027-05-12",
-"nombre": "Bengaluru 2027",
-"ciudad": "Bengaluru",
-"pais": "India",
-"inicio": "2027-05-12",
-"fin": "2027-05-16"
 },
 {
 "id": "lyon-2027-05-12",
@@ -984,6 +1008,22 @@
 "fin": "2027-05-16"
 },
 {
+"id": "singapur-2027-05-14",
+"nombre": "Singapur 2027",
+"ciudad": "Singapur",
+"pais": "Singapur",
+"inicio": "2027-05-14",
+"fin": "2027-05-16"
+},
+{
+"id": "bengaluru-2027-05-12",
+"nombre": "Bengaluru 2027",
+"ciudad": "Bengaluru",
+"pais": "India",
+"inicio": "2027-05-19",
+"fin": "2027-05-23"
+},
+{
 "id": "cardiff-2027-05-20",
 "nombre": "Cardiff 2027",
 "ciudad": "Cardiff",
@@ -992,11 +1032,27 @@
 "fin": "2027-05-29"
 },
 {
+"id": "berlín-2027-05-21",
+"nombre": "Berlín 2027",
+"ciudad": "Berlín",
+"pais": "Alemania",
+"inicio": "2027-05-21",
+"fin": "2027-05-30"
+},
+{
 "id": "portland-2027-05-21",
 "nombre": "Portland 2027",
 "ciudad": "Portland",
 "pais": "Estados Unidos",
 "inicio": "2027-05-21",
+"fin": "2027-05-23"
+},
+{
+"id": "león-2027-05-22",
+"nombre": "León 2027",
+"ciudad": "León",
+"pais": "México",
+"inicio": "2027-05-22",
 "fin": "2027-05-23"
 },
 {

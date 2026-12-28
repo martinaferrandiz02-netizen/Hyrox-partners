@@ -609,3 +609,8 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .aviso-verificar > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .aviso-verificar strong { font-size: 15px; }
 .aviso-verificar span span { color: var(--sub); font-size: 13px; line-height: 1.35; }
+
+/* Calendario: total, cabecera de cada mes y nota final */
+.lista-total { font-size: 13px; color: var(--sub); padding: 12px 0 4px; }
+.lista-mes { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding: 18px 0 8px; border-bottom: 1px solid var(--line); }
+.nota-calendario { font-size: 13px; color: var(--sub); line-height: 1.5; margin: 16px 0 0; }
