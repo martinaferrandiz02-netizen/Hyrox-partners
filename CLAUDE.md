@@ -11,10 +11,12 @@ Fundadora: Martina Ferrandiz. Responsable legal en Alicante (España). Contacto:
 - Supabase: auth, Postgres con RLS, storage (`videos`, `certificados`, `avatares`), realtime y Edge Functions (`borrar-cuenta`, `verificar-certificado`).
 - Web: Vercel → https://pairx-app.vercel.app (rama `main`).
 - App móvil: Capacitor 7 (`com.pairx.app`, `webDir: dist`). Solo iOS por ahora (Android aparcado). Solo iPhone (TARGETED_DEVICE_FAMILY = 1), sin iPad.
-- Compilación iOS en Codemagic (el Mac de Martina es Intel con macOS 13, no puede usar Xcode actual). Workflow `ios` en `codemagic.yaml`, se lanza al hacer push a la rama `ios` → sube a TestFlight (grupo interno "Equipo"). iOS mínimo 15.0. Codemagic usa `xcode: latest`: desde Xcode 27 el Podfile fuerza iOS 15 en todos los pods (Capacitor traía 14). Si falla "Compilar", el error real está en el artefacto `App.log` (…_artifacts.zip).
+- Compilación iOS en Codemagic (el Mac de Martina es Intel con macOS 13, no puede usar Xcode actual). Workflow `ios` en `codemagic.yaml`, se lanza al hacer push a la rama `ios` → sube a TestFlight (grupo interno "Equipo"). iOS mínimo 15.0. Codemagic usa **`xcode: 26.6` a propósito**: con Xcode 27 iOS exige "escenas" y Capacitor 7 no las trae → la 1.0.1 se cerraba al abrir (rechazo de Apple, 21-dic). Volver a `latest` solo tras actualizar a Capacitor 8.5+. El Podfile fuerza iOS 15 en todos los pods. Si falla "Compilar", el error real está en el artefacto `App.log` (…_artifacts.zip).
 - Ramas: `main` (web), `backend`, `ios` (dispara build). Normalmente se empuja el mismo commit a las tres.
 - macOS no distingue mayúsculas: nunca dos archivos que solo difieran en mayúsculas (pasó con `entrenos.js` / `Entrenos.jsx` y `moderacion.js` / `Moderacion.jsx`). `npm run build` lo comprueba antes (scripts/comprobar-nombres.mjs). Los módulos de datos se llaman `datosX.js`.
-- Los SQL de `supabase/*.sql` los ejecuta Martina a mano en el SQL Editor.
+- Los SQL de `supabase/*.sql` los ejecuta Martina a mano en el SQL Editor. Hay conector de Supabase: consultas de lectura sí; cualquier cambio, solo con su sí explícito.
+- Calidad: `npm run lint`, `npm test` (vitest, `pruebas/`) y `npm run build` antes de cada push. Componentes de pantalla en su archivo (`Inicio`, `Rankings`, `Parejas`…); nada de estilos dentro del código (utilidades al final de `App.css`).
+- Nunca `window.alert/confirm`: usar `confirmar()` / `avisar()` de `src/avisos.js` (en iPhone el cuadro del sistema sale con "localhost"). Cargas con `<Esqueleto />`. Vibración con `vibrar()` (`@capacitor/haptics`).
 
 ## Idiomas
 
@@ -39,6 +41,7 @@ Tokens: `--bg #0a0a0a`, `--accent #e8ff3c`, `--surface #141414`, `--line #242424
 
 **Carreras**
 - Se añade una carrera solo subiendo el certificado: la app lee el tiempo, los parciales y cuántos atletas hay. El usuario elige la carrera de una lista del calendario (`src/data/calendario.json`) y confirma división y categoría.
+- Próximas carreras: se muestran TODAS las de los 12 meses siguientes (desde hoy), agrupadas por mes, sin cortar la lista. Si el calendario oficial publicado acaba antes, aviso abajo. Fuente: hyrox.com/find-my-race (sin Youngstars ni carreras sin fecha); se respetan los `id` existentes. La app descarga `https://pairx-app.vercel.app/calendario.json` al abrirse (se genera al compilar), así que una carrera nueva solo necesita subir la web, no pasar por Apple.
 - El nombre de la cuenta tiene que aparecer en el certificado (en Doubles, uno de los dos). Si no coincide, aviso claro en rojo explicando por qué.
 - Perfil → pestaña Carreras: "Próximas carreras" (con opción "Busco pareja") e "Historial". Al subir el certificado de una próxima, pasa al historial automáticamente.
 - El PDF del certificado es privado (bucket `certificados` privado, `supabase/certificados_privados.sql`): solo lo abren su dueño y las admins con enlace temporal; los demás ven solo los tiempos. En Doubles se avisa de que el certificado lleva el nombre de la pareja (privacidad actualizada).
@@ -74,7 +77,7 @@ Tokens: `--bg #0a0a0a`, `--accent #e8ff3c`, `--surface #141414`, `--line #242424
 
 - Ficha preparada en el doc "Pairx · Ficha de la App Store": 18+, Salud y forma física / Deportes, gratis. No usar la marca de la competición en textos ni palabras clave.
 - Compromiso en las notas de revisión: las denuncias se revisan en menos de 24 h.
-- 1.0.1 (build 17) enviada a revisión el 20-dic-2026, publicación manual. Ficha en es/en/fr/it (subtítulos en Información de la app); capturas solo en español. Notas al revisor con etiquetas en inglés.
+- 1.0.1 (build 17) enviada el 20-dic-2026 y RECHAZADA el 21-dic ("crashed on launch", Xcode 27). 1.0.2: Xcode 26, interfaz profesional, calendario completo; probar en TestFlight en el iPhone de Martina ANTES de enviar. Publicación manual. Ficha en es/en/fr/it (subtítulos en Información de la app); capturas solo en español. Notas al revisor con etiquetas en inglés.
 
 ## Moderación
 
