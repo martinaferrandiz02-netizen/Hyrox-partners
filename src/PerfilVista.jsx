@@ -141,7 +141,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           <Avatar p={{ fotoUrl: perfil.foto_url, color, iniciales: iniciales(perfil.nombre) }} />
           {verificado && <span className="pv-check"><Check size={14} strokeWidth={3} /></span>}
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div className="min-w-0">
           <div className="pv-nombre">{perfil.nombre}</div>
           <div className="pv-sub"><MapPin size={14} /> {nombreCiudad(perfil.ciudad)}{perfil.club ? ` · ${perfil.club}` : ''}</div>
           <div className="pv-seguir">
@@ -248,7 +248,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           )}
 
           {(esPropio || proximasVisibles.length > 0) && <div className="section-label">{t('Próximas carreras')}</div>}
-          {esPropio && proximas.length === 0 && <div className="pareja-vacia" style={{ paddingTop: 0 }}>{t('Apunta las carreras a las que vas a ir: otros atletas lo verán y podrán proponerte hacer pareja.')}</div>}
+          {esPropio && proximas.length === 0 && <div className="pareja-vacia pt-0">{t('Apunta las carreras a las que vas a ir: otros atletas lo verán y podrán proponerte hacer pareja.')}</div>}
           {proximasVisibles.length > 0 && (
             <div className="lista">{proximasVisibles.map(p => <ProximaFila key={p.id} p={p} propio={esPropio} onCambio={recargarProximas} onSubirCertificado={onAnadirCarrera} />)}</div>
           )}
@@ -256,12 +256,12 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           <div className="section-label">{t('Historial')}</div>
           {cargando && <Esqueleto filas={3} />}
           {!cargando && visibles.length === 0 && (
-            <div className="pareja-vacia" style={{ paddingTop: 0 }}>{esPropio ? t('Sube el certificado de tus carreras y aquí tendrás tu historial. Tu mejor tiempo aparecerá destacado.') : t('Todavía no tiene carreras verificadas públicas.')}</div>
+            <div className="pareja-vacia pt-0">{esPropio ? t('Sube el certificado de tus carreras y aquí tendrás tu historial. Tu mejor tiempo aparecerá destacado.') : t('Todavía no tiene carreras verificadas públicas.')}</div>
           )}
           {visibles.map(r => (
             <div key={r.id} className="carrera">
               <div className="carrera-top">
-                <div style={{ minWidth: 0 }}>
+                <div className="min-w-0">
                   <div className="carrera-nombre">{nombreCarrera(r)}{r.id === mejorId && <span className="tag acento tag-mejor">{t('Mejor')}</span>}</div>
                   <div className="carrera-sub">{[fechaCarrera(r.fecha), t(r.division), r.categoria].filter(Boolean).join(' · ')}</div>
                 </div>

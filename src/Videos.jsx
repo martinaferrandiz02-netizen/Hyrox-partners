@@ -82,7 +82,7 @@ function VideoCard({ v, onVista, onBorrar }) {
         </button>
       )}
       <div className="video-views">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Eye size={14} /> {formatoVistas(v.visualizaciones || 0)}</span>
+        <span className="en-linea"><Eye size={14} /> {formatoVistas(v.visualizaciones || 0)}</span>
         {onBorrar && <button className="video-borrar" onClick={() => onBorrar(v)}>{t('Borrar')}</button>}
       </div>
     </div>

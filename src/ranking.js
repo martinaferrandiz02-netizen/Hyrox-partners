@@ -57,3 +57,6 @@ export function calcularRanking(perfil, otros) {
     grupos, clubsDe,
   }
 }
+
+// "#3" o un guion si no hay posición
+export const pos = (n) => (n ? `#${n}` : '—')

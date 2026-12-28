@@ -68,10 +68,10 @@ export function SelectorCarrera({ cuando, elegida, onElegir, sugeridas = [] }) {
           {cuando !== 'pasadas' && publicadoHasta && publicadoHasta < dentroDeUnAno() && (
             <p className="nota-calendario">{t('El calendario oficial está publicado hasta {mes}. Añadiremos las nuevas carreras en cuanto se anuncien.', { mes: idioma() === 'en' ? mesYAno(publicadoHasta) : mesYAno(publicadoHasta).toLowerCase() })}</p>
           )}
-          <button type="button" className="link-btn apagado" style={{ marginTop: 12 }} onClick={() => { setOtra(true); onElegir(null) }}>{t('Mi carrera no está en la lista')}</button>
+          <button type="button" className="link-btn apagado mt-12" onClick={() => { setOtra(true); onElegir(null) }}>{t('Mi carrera no está en la lista')}</button>
         </>
       ) : (
-        <div className="perfil-form" style={{ marginTop: 0 }}>
+        <div className="perfil-form mt-0">
           <label>{t('Nombre de la carrera')}<input value={nombre} onChange={e => { setNombre(e.target.value); elegirOtra(e.target.value, fecha) }} placeholder={t('Ej. Lisboa 2026')} maxLength={80} /></label>
           <label>{t('Fecha')}<input type="date" value={fecha} {...(cuando === 'pasadas' ? { max: hoyISO() } : { min: hoyISO() })} onChange={e => { setFecha(e.target.value); elegirOtra(nombre, e.target.value) }} /></label>
           <button type="button" className="link-btn apagado" onClick={() => { setOtra(false); onElegir(null) }}>{t('Volver a la lista')}</button>
@@ -103,13 +103,13 @@ export function NuevaProxima({ yoId, cerrar, guardado, titulo = 'Próxima carrer
       <SelectorCarrera cuando="futuras" elegida={elegida} onElegir={setElegida} />
       {elegida && (
         <>
-          <button type="button" className={`vis-opcion ${busca ? 'active' : ''}`} style={{ marginTop: 18, width: '100%' }} onClick={() => setBusca(b => !b)}>
+          <button type="button" className={`vis-opcion ${busca ? 'active' : ''} mt-18 ancho-total`} onClick={() => setBusca(b => !b)}>
             <Users size={20} />
             <span className="fila-cuerpo"><span className="fila-titulo">{t('Busco pareja para esta carrera')}</span><span className="fila-sub">{t('Te destacamos a quien busca pareja para la misma')}</span></span>
             <span className="vis-radio" />
           </button>
-          {error && <div className="cert-estado error" style={{ marginTop: 12 }}>{error}</div>}
-          <button className="btn-match btn-block" style={{ marginTop: 18 }} disabled={guardando} onClick={guardar}>{guardando ? t('Guardando…') : t('Apuntar carrera')}</button>
+          {error && <div className="cert-estado error mt-12">{error}</div>}
+          <button className="btn-match btn-block mt-18" disabled={guardando} onClick={guardar}>{guardando ? t('Guardando…') : t('Apuntar carrera')}</button>
         </>
       )}
     </div>

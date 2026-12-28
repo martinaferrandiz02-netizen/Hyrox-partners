@@ -26,7 +26,7 @@ export function SelectorIdioma({ compacto = false }) {
       {IDIOMAS.map(i => (
         <button key={i.codigo} type="button" className="fila" onClick={() => elegir(i.codigo)}>
           <div className="fila-cuerpo"><div className="fila-titulo">{i.nombre}</div></div>
-          {i.codigo === actual && <Check size={18} className="fila-chevron" style={{ color: 'var(--accent)' }} />}
+          {i.codigo === actual && <Check size={18} className="fila-chevron acento" />}
         </button>
       ))}
     </div>

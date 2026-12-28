@@ -28,7 +28,7 @@ export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloq
       <div className="chat-header">
         <button className="back-btn" onClick={volver} aria-label={t('Volver')}><ChevronLeft size={22} /></button>
         <Avatar p={otro} onClick={abrirPerfil} />
-        <div className="fila-cuerpo" style={{ cursor: 'pointer' }} onClick={abrirPerfil}>
+        <div className="fila-cuerpo tocable" onClick={abrirPerfil}>
           <div className="fila-titulo">{otro.nombre}</div>
           <div className="fila-sub">{otro.verificado && otro.mejorTiempo ? t('Mejor: {tiempo}', { tiempo: otro.mejorTiempo }) : otro.ciudad}</div>
         </div>

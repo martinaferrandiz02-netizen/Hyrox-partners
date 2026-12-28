@@ -694,3 +694,13 @@ button.fila:active:not(:disabled), .fila.tocable:active { background: var(--surf
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .aviso-verificar.separado { margin-top: 18px; }
+
+/* Utilidades (sustituyen a los estilos escritos dentro del código) */
+.mt-0 { margin-top: 0 !important; } .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; } .mt-18 { margin-top: 18px; }
+.mb-14 { margin-bottom: 14px; } .my-8 { margin: 8px 0; } .pt-0 { padding-top: 0 !important; }
+.min-w-0 { min-width: 0; } .flex-1 { flex: 1; } .ancho-total { width: 100%; } .alto-24 { height: 24px; } .oculto { display: none !important; }
+.columna-flex { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.tocable { cursor: pointer; } .sin-cursor { cursor: default !important; }
+.en-linea { display: inline-flex; align-items: center; gap: 5px; }
+.chips.chips-plazas { margin: 16px 0 4px; }
+.fila-chevron.acento { color: var(--accent); }

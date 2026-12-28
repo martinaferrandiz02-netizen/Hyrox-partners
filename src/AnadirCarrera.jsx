@@ -146,7 +146,7 @@ export function AnadirCarrera({ perfil, setPerfil, cerrar, sugerida = null, titu
             <div className="form-grupo">
               <div className="filtro-titulo">3 · {t('División y categoría')}</div>
               <div className="chips">{['Individual', 'Doubles', 'Doubles mixto'].map(o => <button type="button" key={o} className={division === o ? 'chip active' : 'chip'} onClick={() => setDivision(o)}>{t(o)}</button>)}</div>
-              <div className="chips" style={{ marginTop: 8 }}>{['Open', 'Pro'].map(o => <button type="button" key={o} className={categoria === o ? 'chip active' : 'chip'} onClick={() => setCategoria(o)}>{o}</button>)}</div>
+              <div className="chips mt-8">{['Open', 'Pro'].map(o => <button type="button" key={o} className={categoria === o ? 'chip active' : 'chip'} onClick={() => setCategoria(o)}>{o}</button>)}</div>
             </div>
             <div className="form-grupo">
               <div className="filtro-titulo">{t('¿Quién ve esta carrera?')}</div>

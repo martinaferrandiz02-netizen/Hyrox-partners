@@ -55,7 +55,7 @@ export function Moderacion({ yoId, volver }) {
 
   if (viendo) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <div className="columna-flex">
         <div className="pv-barra"><button className="icon-btn" onClick={() => setViendo(null)} aria-label="Volver"><ChevronLeft size={22} /></button></div>
         <PerfilVista perfil={viendo} verCertificados yoId={yoId} color="purple" acciones={
           viendo.suspendido

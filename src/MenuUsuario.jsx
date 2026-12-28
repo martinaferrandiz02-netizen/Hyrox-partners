@@ -50,7 +50,7 @@ export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
           <div className="hoja" onClick={e => e.stopPropagation()}>
             <div className="hoja-titulo">{t('Denunciar a {nombre}', { nombre: persona.nombre })}</div>
             <div className="hoja-sub">{t('Tu denuncia es anónima: {nombre} no sabrá quién la ha hecho.', { nombre })}</div>
-            <div className="chips" style={{ margin: '8px 0' }}>
+            <div className="chips my-8">
               {MOTIVOS.map(m => <button key={m} className={motivo === m ? 'chip active' : 'chip'} onClick={() => setMotivo(m)}>{t(m)}</button>)}
             </div>
             <textarea className="hoja-texto" value={detalle} onChange={e => setDetalle(e.target.value)} placeholder={t('Cuéntanos qué ha pasado (opcional)')} maxLength={1000} />

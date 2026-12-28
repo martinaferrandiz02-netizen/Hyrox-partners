@@ -156,7 +156,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
             {bloqueados === null && <Esqueleto filas={2} avatar />}
             {bloqueados?.length === 0 && <div className="ayuda-form">{t('No has bloqueado a nadie.')}</div>}
             {bloqueados?.map(b => (
-              <div key={b.bloqueado} className="aj-fila" style={{ cursor: 'default' }}>
+              <div key={b.bloqueado} className="aj-fila sin-cursor">
                 <Avatar p={{ fotoUrl: b.perfil.foto_url, color: 'dark', iniciales: iniciales(b.perfil.nombre) }} style={{ width: 36, height: 36, fontSize: 14 }} />
                 <span className="aj-titulo">{b.perfil.nombre}</span>
                 <button className="link-btn" onClick={() => quitarBloqueo(b)}>{t('Desbloquear')}</button>
@@ -183,7 +183,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
         <Avatar p={{ fotoUrl: perfil.foto_url, color: 'yellow', iniciales: iniciales(perfil.nombre) }} style={{ width: 72, height: 72, fontSize: 24 }} />
         <div className="aj-foto-botones">
           <label className="btn-secondary btn-sm">
-            <input type="file" accept="image/*" onChange={cambiarFoto} style={{ display: 'none' }} />
+            <input type="file" accept="image/*" onChange={cambiarFoto} className="oculto" />
             {perfil.foto_url ? t('Cambiar foto') : t('Añadir foto')}
           </label>
           {perfil.foto_url && <button className="link-btn apagado" onClick={quitarFoto}>{t('Quitar')}</button>}

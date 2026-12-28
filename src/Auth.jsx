@@ -151,7 +151,7 @@ export function FormPerfil({ userId, perfil, onGuardado, onCancelar }) {
 
   return (
     <div className="screen">
-      {onCancelar ? <Volver onClick={onCancelar} /> : <div style={{ height: 24 }} />}
+      {onCancelar ? <Volver onClick={onCancelar} /> : <div className="alto-24" />}
       <div className="screen-title">{perfil ? t('Editar perfil') : t('Crea tu perfil')}</div>
       <div className="screen-sub">{perfil ? t('Así te verán otros atletas') : t('Para que otros atletas puedan encontrarte')}</div>
       <form className="perfil-form" onSubmit={guardar}>
@@ -176,7 +176,7 @@ export function FormPerfil({ userId, perfil, onGuardado, onCancelar }) {
         {estado && <div className="acceso-estado">{estado}</div>}
         <div className="upload-actions">
           {onCancelar && <button type="button" className="btn-secondary" onClick={onCancelar}>{t('Cancelar')}</button>}
-          <button className="btn-match" type="submit" style={{ flex: 1 }}>{t('Guardar')}</button>
+          <button className="btn-match flex-1" type="submit">{t('Guardar')}</button>
         </div>
       </form>
     </div>
