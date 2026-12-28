@@ -5,6 +5,7 @@ import { Volver } from './Volver'
 import { PerfilVista } from './PerfilVista'
 import { nombreCiudad } from './ciudades'
 import { cargarDenuncias, cargarPendientes, moderarCuenta, resolverDenuncia, revisarCarrera } from './datosModeracion'
+import { confirmar } from './avisos'
 
 const fecha = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const aPersona = (p) => ({ ...p, iniciales: p.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join(''), fotoUrl: p.foto_url, color: 'purple' })
@@ -29,7 +30,7 @@ export function Moderacion({ yoId, volver }) {
       reactivar: `¿Reactivar la cuenta de ${persona.nombre}?`,
       borrar: `¿BORRAR la cuenta de ${persona.nombre}? Se eliminan su perfil, carreras, mensajes y archivos. No se puede deshacer.`,
     }
-    if (!window.confirm(textos[tipo])) return
+    if (!await confirmar({ texto: textos[tipo], aceptar: 'Confirmar', peligro: tipo !== 'reactivar' })) return
     setOcupado(persona.id); setAviso('')
     const error = await moderarCuenta(tipo, persona.id)
     if (!error && denunciaId && tipo !== 'reactivar') await resolverDenuncia(denunciaId, 'revisada')

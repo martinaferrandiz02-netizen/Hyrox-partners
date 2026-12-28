@@ -5,7 +5,9 @@ import { borrarEntreno, cambiarVisibilidad, casillasASegundos, formatoKm, format
 import { ESTACIONES } from './resultados'
 import { Volver } from './Volver'
 import { TiempoInput } from './TiempoInput'
+import { avisar, confirmar } from './avisos'
 import { locale, t } from './i18n'
+import { Esqueleto } from './Esqueleto'
 
 const ICONO_VIS = { publico: Globe, amigos: Users, privado: Lock }
 const ORDEN = [...ESTACIONES, 'Running']
@@ -30,10 +32,10 @@ export function EntrenoFila({ e, propio, onCambio }) {
     setOcupado(false)
   }
   const borrar = async () => {
-    if (!window.confirm(t('¿Borrar este entreno?'))) return
+    if (!await confirmar({ texto: t('¿Borrar este entreno?'), aceptar: t('Borrar'), peligro: true })) return
     setOcupado(true)
     if (await borrarEntreno(e.id)) await onCambio?.()
-    else { window.alert(t('No se ha podido borrar. Inténtalo de nuevo.')); setOcupado(false) }
+    else { avisar(t('No se ha podido borrar. Inténtalo de nuevo.'), 'error'); setOcupado(false) }
   }
 
   return (
@@ -235,7 +237,7 @@ export function Entrenos({ yoId }) {
       )}
 
       <div className="section-label">{t('Tus entrenos')}</div>
-      {cargando && <div className="pv-vacio">{t('Cargando…')}</div>}
+      {cargando && <Esqueleto filas={3} />}
       {!cargando && entrenos.length === 0 && (
         <div className="pareja-vacia">{t('Aún no has registrado entrenos. Apunta tus tiempos: si todavía no has competido, es lo que verán otros atletas en tu perfil.')}</div>
       )}

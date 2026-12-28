@@ -4,6 +4,7 @@ import { horaCorta, useConversacion } from './social'
 import { ChevronLeft, Send } from 'lucide-react'
 import { MenuUsuario } from './MenuUsuario'
 import { t } from './i18n'
+import { Esqueleto } from './Esqueleto'
 
 // Chat con otro usuario real, en tiempo real
 export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloquear }) {
@@ -35,7 +36,7 @@ export function ChatReal({ yo, otro, volver, elegirPareja, abrirPerfil, trasBloq
         <MenuUsuario yoId={yo.id} persona={otro} contexto="chat" onBloqueado={trasBloquear} />
       </div>
       <div className="chat-messages">
-        {cargando && <div className="video-empty">{t('Cargando…')}</div>}
+        {cargando && <Esqueleto filas={3} />}
         {!cargando && mensajes.length === 0 && <div className="video-empty">{t('Aún no hay mensajes. ¡Rompe el hielo!')}</div>}
         {mensajes.map(m => (
           <div key={m.id} className={`msg ${m.de === yo.id ? 'msg-yo' : 'msg-ellos'}`}>

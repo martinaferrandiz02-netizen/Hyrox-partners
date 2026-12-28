@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { Camera, Eye, Images, Play } from 'lucide-react'
 import { crearMiniatura } from './miniatura'
+import { avisar, confirmar } from './avisos'
 import { t } from './i18n'
+import { Esqueleto } from './Esqueleto'
 
 // Las 8 estaciones en orden de carrera
 const EJERCICIOS = [
@@ -96,7 +98,7 @@ export function VideosDe({ userId, nombre }) {
     <div className="videos-block">
       <div className="section-label">{t('Su técnica')}</div>
       {cargando ? (
-        <div className="video-empty">{t('Cargando vídeos…')}</div>
+        <Esqueleto filas={3} />
       ) : videos.length === 0 ? (
         <div className="video-empty">{t('{nombre} todavía no ha subido vídeos.', { nombre: nombre.split(' ')[0] })}</div>
       ) : (
@@ -211,9 +213,9 @@ export function MisVideos({ userId }) {
     setVideos(prev => prev.map(x => x.id === id ? { ...x, visualizaciones: total } : x))
 
   const borrar = async (v) => {
-    if (!window.confirm(t('¿Borrar este vídeo?'))) return
+    if (!await confirmar({ texto: t('¿Borrar este vídeo?'), aceptar: t('Borrar'), peligro: true })) return
     const { error } = await supabase.from('videos').delete().eq('id', v.id)
-    if (error) return
+    if (error) { avisar(t('No se ha podido borrar. Inténtalo de nuevo.'), 'error'); return }
     await supabase.storage.from(BUCKET).remove([v.ruta, v.poster_ruta].filter(Boolean))
     setVideos(prev => prev.filter(x => x.id !== v.id))
   }
@@ -227,7 +229,7 @@ export function MisVideos({ userId }) {
         <span className="estacion-detalle">{hechas}/{EJERCICIOS.length} {t('ejercicios')}</span>
       </div>
       <div className="video-empty">{t('Graba')} <Camera size={13} style={{ verticalAlign: -2 }} /> {t('o sube de tu galería')} <Images size={13} style={{ verticalAlign: -2 }} /> {t('tu técnica en cada ejercicio. Otros atletas la verán en tu perfil.')}</div>
-      {cargando ? <div className="video-empty">{t('Cargando vídeos…')}</div> : EJERCICIOS.map((ej, i) => (
+      {cargando ? <Esqueleto filas={3} /> : EJERCICIOS.map((ej, i) => (
         <Estacion key={ej.nombre} ej={ej} numero={i + 1} userId={userId}
           videos={videos.filter(v => v.ejercicio === ej.nombre)}
           onSubido={v => setVideos(prev => [v, ...prev])}

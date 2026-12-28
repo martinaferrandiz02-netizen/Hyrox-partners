@@ -3,6 +3,7 @@ import { CalendarClock, Check, ChevronRight, MapPin, Search, Trash2, Upload, Use
 import { actualizarCalendario, anadirProxima, cambiarBuscaPareja, carrerasDelCalendario, dentroDeUnAno, finCalendario, hoyISO, mesYAno, useCalendario, nombreCarrera, nombreEvento, nombrePaisCal, quitarProxima, rangoFechas } from './datosCarreras'
 import { Volver } from './Volver'
 import { idioma, t, tn } from './i18n'
+import { confirmar } from './avisos'
 
 // Buscador de carreras del calendario. "elegida" = { evento, carrera, fecha }
 export function SelectorCarrera({ cuando, elegida, onElegir, sugeridas = [] }) {
@@ -129,7 +130,7 @@ export function ProximaFila({ p, propio, onCambio, onSubirCertificado }) {
           <div className="fila-sub">{rangoFechas(p.fecha)}{p.busca_pareja && <> · <span className="busca-pareja">{t('Busca pareja')}</span></>}</div>
         </div>
         {propio && !pasada && (
-          <button className="icon-btn" disabled={ocupado} aria-label={t('Quitar')} onClick={() => window.confirm(t('¿Quitar esta carrera de tus próximas?')) && accion(() => quitarProxima(p.id))}><Trash2 size={17} /></button>
+          <button className="icon-btn" disabled={ocupado} aria-label={t('Quitar')} onClick={async () => { if (await confirmar({ texto: t('¿Quitar esta carrera de tus próximas?'), aceptar: t('Quitar'), peligro: true })) accion(() => quitarProxima(p.id)) }}><Trash2 size={17} /></button>
         )}
       </div>
       {propio && (

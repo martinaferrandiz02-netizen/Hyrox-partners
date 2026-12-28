@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, ArrowUpRight, BadgeCheck, Check, ChevronLeft, ChevronRight, Flag, House, Inbox, MapPin, MessageCircle, Plus, Search, SlidersHorizontal, Ticket, Trophy, User, Users, X } from 'lucide-react'
+import { Activity, ArrowUpRight, WifiOff, BadgeCheck, Check, ChevronLeft, ChevronRight, Flag, House, Inbox, MapPin, MessageCircle, Plus, Search, SlidersHorizontal, Ticket, Trophy, User, Users, X } from 'lucide-react'
 import { Entrenos } from './Entrenos'
 import { NuevaProxima } from './Carreras'
 import { fechasCarrera, nombreCarrera, useBuscanPareja, useProximas } from './datosCarreras'
@@ -19,6 +19,8 @@ import { useOcultos } from './bloqueos'
 import { calcularRanking, nombreGrupo, tiempoSeg, verTiempo } from './ranking'
 import { fechaCorta, publicarPlaza, retirarPlaza, usePlazas } from './plazas'
 import { enviarSolicitud, horaCorta, responderSolicitud, useSolicitudes, useUltimosMensajes } from './social'
+import { avisar, confirmar } from './avisos'
+import { CapaAvisos } from './CapaAvisos'
 import { t, tn, useIdioma } from './i18n'
 
 const COLORES = ['purple','blue','green','orange','teal']
@@ -41,6 +43,7 @@ export default function App() {
   // Recién registrado: 'carrera' (ya ha competido) o 'proxima' (aún no)
   const [bienvenida, setBienvenida] = useState(null)
   // Viene del enlace "he olvidado mi contraseña"
+  const [reintento, setReintento] = useState(0)
   const [recuperando, setRecuperando] = useState(() => /[?&]recuperar=1|type=recovery/.test(window.location.search + window.location.hash))
 
   useEffect(() => {
@@ -60,14 +63,29 @@ export default function App() {
   }, [userId, idiomaCuenta, idiomaApp])
   useEffect(() => {
     if (!userId) return
-    supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
-      .then(({ data }) => setPerfil(data ?? null))
-  }, [userId])
+    let vivo = true
+    const leer = () => supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+      .then(({ data, error }) => {
+        if (!vivo) return
+        if (error) { setPerfil('error'); return }
+        setPerfil(data ?? null)
+      })
+    leer()
+    return () => { vivo = false }
+  }, [userId, reintento])
 
   let contenido
-  if (sesion === undefined || (sesion && (perfil === undefined || (perfil && perfil.id !== userId)))) contenido = <div className="screen cargando">{t('Cargando…')}</div>
+  if (sesion === undefined || (sesion && (perfil === undefined || (perfil && perfil !== 'error' && perfil.id !== userId)))) contenido = <div className="screen cargando" aria-busy="true"><span className="cargando-logo">PAIRX</span></div>
   else if (sesion && recuperando) contenido = <NuevaContrasena listo={() => { setRecuperando(false); window.history.replaceState(null, '', '/') }} />
   else if (!sesion) contenido = <Acceso />
+  else if (perfil === 'error') contenido = (
+    <div className="screen sin-conexion">
+      <WifiOff size={28} />
+      <div className="sin-conexion-titulo">{t('No hay conexión')}</div>
+      <p>{t('Comprueba tu conexión a internet e inténtalo de nuevo.')}</p>
+      <button className="btn-primary" onClick={() => { setPerfil(undefined); setReintento(n => n + 1) }}>{t('Reintentar')}</button>
+    </div>
+  )
   else if (perfil?.suspendido) contenido = <CuentaSuspendida />
   else if (!perfil) contenido = <FormPerfil userId={userId} onGuardado={(p) => { setPerfil(p); setBienvenida(p.compitio ? 'carrera' : 'proxima') }} />
   else if (bienvenida === 'carrera') contenido = <AnadirCarrera perfil={perfil} setPerfil={setPerfil} cerrar={() => setBienvenida(null)} textoCerrar="Ahora no"
@@ -76,7 +94,7 @@ export default function App() {
     titulo="¿Cuál es tu próxima carrera?" subtitulo="Apúntala y otros atletas que van a la misma podrán encontrarte para hacer pareja." />
   else return <Pairx key={idiomaApp} perfil={perfil} setPerfil={setPerfil} empezar={setBienvenida} />
 
-  return <div className="app"><div className="phone"><div className="notch"></div>{contenido}</div></div>
+  return <div className="app"><div className="phone"><div className="notch"></div><CapaAvisos />{contenido}</div></div>
 }
 
 // Si la cuenta está suspendida (y aún quedaba la sesión abierta), solo se ve este aviso
@@ -159,9 +177,9 @@ function Pairx({ perfil, setPerfil, empezar }) {
   const pareja = parejaPerfil ? { ...parejaPerfil, mutua: parejaPerfil.parejaId === perfil.id } : null
 
   const elegirPareja = async (persona) => {
-    if (!window.confirm(t('¿Elegir a {nombre} como tu pareja de Doubles?', { nombre: persona.nombre }))) return
+    if (!await confirmar({ texto: t('¿Elegir a {nombre} como tu pareja de Doubles?', { nombre: persona.nombre }), aceptar: t('Elegir') })) return
     const { data, error } = await supabase.from('profiles').update({ pareja_id: persona.userId }).eq('id', perfil.id).select().single()
-    if (error) { window.alert(t('No se ha podido guardar la pareja. Inténtalo de nuevo.')); return }
+    if (error) { avisar(t('No se ha podido guardar la pareja. Inténtalo de nuevo.'), 'error'); return }
     setPerfil(data)
     setChatActivo(null)
     setSubPantalla('buscar')
@@ -169,7 +187,7 @@ function Pairx({ perfil, setPerfil, empezar }) {
   }
 
   const dejarPareja = async () => {
-    if (!window.confirm(t('¿Dejar de tener pareja asignada?'))) return
+    if (!await confirmar({ texto: t('¿Dejar de tener pareja asignada?'), aceptar: t('Quitar'), peligro: true })) return
     const { data, error } = await supabase.from('profiles').update({ pareja_id: null }).eq('id', perfil.id).select().single()
     if (!error) setPerfil(data)
   }
@@ -181,6 +199,7 @@ function Pairx({ perfil, setPerfil, empezar }) {
     <div className="app">
       <div className="phone">
         <div className="notch"></div>
+        <CapaAvisos />
         {pantalla === 'inicio' && <Inicio pareja={pareja} yo={yo} perfil={perfil} ranking={ranking} dejarPareja={dejarPareja} buscarPareja={()=>irA('parejas')} empezar={empezar} />}
         {pantalla === 'entrenos' && <Entrenos yoId={perfil.id} />}
         {pantalla === 'parejas' && (
@@ -613,7 +632,7 @@ function Plazas({ plazas, recargar, contactar, estadoCon, yo }) {
     setError(''); setForm(null); recargar()
   }
   const retirar = async (p) => {
-    if (!window.confirm(t('¿Retirar esta plaza?'))) return
+    if (!await confirmar({ texto: t('¿Retirar esta plaza?'), aceptar: t('Retirar'), peligro: true })) return
     if (await retirarPlaza(p.id)) recargar()
   }
   const botonContacto = (p) => {

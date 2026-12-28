@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Ban, Ellipsis, Flag } from 'lucide-react'
 import { bloquear, denunciar, MOTIVOS } from './bloqueos'
 import { t } from './i18n'
+import { avisar, confirmar } from './avisos'
 
 // Botón ⋯ con "Denunciar" y "Bloquear" para el perfil o el chat de otra persona
 export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
@@ -14,9 +15,9 @@ export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
   const nombre = persona.nombre.split(' ')[0]
 
   const hacerBloqueo = async () => {
-    if (!window.confirm(t('¿Bloquear a {nombre}? No podrá escribirte ni enviarte solicitudes, y dejaréis de veros en la app. Puedes desbloquearle desde Ajustes.', { nombre: persona.nombre }))) return
+    if (!await confirmar({ titulo: t('¿Bloquear a {nombre}?', { nombre: persona.nombre }), texto: t('No podrá escribirte ni enviarte solicitudes, y dejaréis de veros en la app. Puedes desbloquearle desde Ajustes.'), aceptar: t('Bloquear'), peligro: true })) return
     if (await bloquear(yoId, persona.userId)) { setAbierto(false); onBloqueado?.() }
-    else window.alert(t('No se ha podido bloquear. Inténtalo de nuevo.'))
+    else avisar(t('No se ha podido bloquear. Inténtalo de nuevo.'), 'error')
   }
 
   const enviarDenuncia = async () => {
@@ -26,7 +27,7 @@ export function MenuUsuario({ yoId, persona, contexto, onBloqueado }) {
     if (!ok) { setEstado(t('No se ha podido enviar. Inténtalo de nuevo.')); return }
     if (tambienBloquear) await bloquear(yoId, persona.userId)
     setDenunciando(false); setAbierto(false)
-    window.alert(t('Gracias. Hemos recibido tu denuncia y la revisaremos.'))
+    avisar(t('Gracias. Hemos recibido tu denuncia y la revisaremos.'))
     if (tambienBloquear) onBloqueado?.()
   }
 

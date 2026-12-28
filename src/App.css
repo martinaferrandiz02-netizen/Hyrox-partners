@@ -614,3 +614,82 @@ button.fila:disabled { cursor: default; opacity: 1; }
 .lista-total { font-size: 13px; color: var(--sub); padding: 12px 0 4px; }
 .lista-mes { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding: 18px 0 8px; border-bottom: 1px solid var(--line); }
 .nota-calendario { font-size: 13px; color: var(--sub); line-height: 1.5; margin: 16px 0 0; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Acabado profesional: respuesta al tocar, transiciones, avisos
+   propios, marcadores de carga. (1.0.2)
+   ═══════════════════════════════════════════════════════════════ */
+:root { --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --ease: cubic-bezier(.2, .8, .2, 1); }
+
+/* Nada de seleccionar texto ni menús de "copiar" al mantener pulsado un botón */
+button, .tab-bar, .fila, .chip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Respuesta al tocar: todo botón se nota */
+.btn-match, .btn-primary, .btn-pass, .btn-secondary, .btn-peligro, .aj-salir, .btn-elegir, .btn-seguir, .chip, .icon-btn, .menu-usuario-btn, .pv-ajustes, .back-btn, .link-btn, .paso, .estacion-btn {
+  transition: transform .14s var(--ease), background-color .14s, opacity .14s, border-color .14s, color .14s;
+}
+.btn-match:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-pass:active:not(:disabled), .btn-secondary:active:not(:disabled),
+.btn-peligro:active:not(:disabled), .aj-salir:active, .btn-elegir:active:not(:disabled), .btn-seguir:active:not(:disabled), .chip:active:not(:disabled) {
+  transform: scale(.97);
+}
+.btn-match:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-elegir:active:not(:disabled) { background: #d4eb2a; }
+.btn-pass:active:not(:disabled), .btn-secondary:active:not(:disabled), .aj-salir:active { background: var(--surface-2); }
+.link-btn:active:not(:disabled) { opacity: .55; }
+.icon-btn:active:not(:disabled), .menu-usuario-btn:active, .pv-ajustes:active, .back-btn:active { transform: scale(.92); }
+button.fila, .fila.tocable { transition: background-color .12s, box-shadow .12s; }
+button.fila:active:not(:disabled), .fila.tocable:active { background: var(--surface); box-shadow: -20px 0 0 var(--surface), 20px 0 0 var(--surface); }
+.tab-bar button { transition: color .15s; }
+.tab-bar button svg { transition: transform .15s var(--ease), color .15s; }
+.tab-bar button:active svg { transform: scale(.88); }
+.btn-secondary:disabled, .btn-pass:disabled, .btn-peligro:disabled, .icon-btn:disabled, .link-btn:disabled, .btn-elegir:disabled { opacity: .4; cursor: default; }
+
+/* Foco visible solo con teclado (accesibilidad) */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Entrada suave de cada pantalla */
+@keyframes entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen { animation: entrar .22s var(--ease) both; }
+
+/* Carga inicial */
+.cargando-logo { font-family: var(--display); font-weight: 800; font-size: 44px; letter-spacing: .02em; color: var(--accent); animation: latir 1.4s ease-in-out infinite; }
+@keyframes latir { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* Sin conexión */
+.sin-conexion { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; color: var(--sub); }
+.sin-conexion-titulo { font-family: var(--display); font-weight: 800; font-size: 28px; text-transform: uppercase; color: var(--text); }
+.sin-conexion p { font-size: 14px; max-width: 280px; margin-bottom: 12px; }
+
+/* Marcador de carga (esqueleto) */
+.esqueleto { padding: 4px 0; }
+.esq-fila { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.esq-circulo { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
+.esq-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.esq-linea { height: 12px; border-radius: 6px; width: 70%; }
+.esq-linea.corta { width: 40%; height: 10px; }
+.esq-circulo, .esq-linea { background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: brillo 1.3s linear infinite; }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Hojas que suben desde abajo (menús y confirmaciones), como en iOS */
+.hoja-fondo { animation: fundido .18s ease both; }
+.hoja { border-top: 1px solid var(--line); animation: subir .26s var(--ease) both; }
+.hoja-fondo.confirmacion { z-index: 60; }
+.hoja .dialogo-titulo { font-family: var(--display); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; margin: 4px 0 8px; }
+.hoja .dialogo-texto { font-size: 15px; line-height: 1.5; color: #cfcfcf; margin: 0 0 18px; }
+.hoja .dialogo-titulo + .dialogo-acciones { margin-top: 14px; }
+.dialogo-acciones { display: flex; flex-direction: column; gap: 10px; }
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subir { from { transform: translateY(100%); } to { transform: none; } }
+
+/* Aviso breve arriba */
+.toast { position: absolute; z-index: 70; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 10px);
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg);
+  background: #1f1f1f; border: 1px solid var(--line-2); color: var(--text); font-size: 14px; font-weight: 500; text-align: left; line-height: 1.35;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5); cursor: pointer; animation: bajar .28s var(--ease) both; }
+.toast svg { flex-shrink: 0; color: var(--accent); }
+.toast.error svg { color: var(--danger); }
+@keyframes bajar { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

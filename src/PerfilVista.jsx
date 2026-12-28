@@ -12,7 +12,9 @@ import { Volver } from './Volver'
 import { ProximaFila } from './Carreras'
 import { cambiarVisibilidadCarrera, hoyISO, nombreCarrera, textoFaltan, useProximas } from './datosCarreras'
 import { aSegundos, formatoParcial } from './certificado'
+import { avisar, confirmar } from './avisos'
 import { locale, t } from './i18n'
+import { Esqueleto } from './Esqueleto'
 
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
 const fechaCarrera = (f) => f ? new Date(f + 'T12:00:00').toLocaleDateString(locale(), { month: 'short', year: 'numeric' }) : null
@@ -36,7 +38,7 @@ function ListaSeguimientos({ perfil, tipo, volver, onAbrirPerfil, yoId }) {
       <div className="screen-sub">{tipo === 'seguidores'
         ? (perfil.id === yoId ? t('Atletas que te siguen') : t('Atletas que siguen a {nombre}', { nombre }))
         : (perfil.id === yoId ? t('Atletas a los que sigues') : t('Atletas a los que sigue {nombre}', { nombre }))}</div>
-      {personas === null && <div className="pv-vacio">{t('Cargando…')}</div>}
+      {personas === null && <Esqueleto filas={4} avatar />}
       {personas?.length === 0 && (
         <div className="empty-state"><Users size={36} strokeWidth={1.5} /><div>{tipo === 'seguidores' ? t('Todavía no tiene seguidores.') : t('Todavía no sigue a nadie.')}</div></div>
       )}
@@ -95,11 +97,11 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
   const [borrando, setBorrando] = useState(null)
 
   const borrar = async (r) => {
-    if (!window.confirm(t('¿Borrar esta carrera?'))) return
+    if (!await confirmar({ texto: t('¿Borrar esta carrera?'), aceptar: t('Borrar'), peligro: true })) return
     setBorrando(r.id)
     const ok = await borrarResultado(r)
     setBorrando(null)
-    if (!ok) { window.alert(t('No se ha podido borrar la carrera. Inténtalo de nuevo.')); return }
+    if (!ok) { avisar(t('No se ha podido borrar la carrera. Inténtalo de nuevo.'), 'error'); return }
     await recargar()
     onCambio?.()
   }
@@ -252,7 +254,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           )}
 
           <div className="section-label">{t('Historial')}</div>
-          {cargando && <div className="pv-vacio">{t('Cargando…')}</div>}
+          {cargando && <Esqueleto filas={3} />}
           {!cargando && visibles.length === 0 && (
             <div className="pareja-vacia" style={{ paddingTop: 0 }}>{esPropio ? t('Sube el certificado de tus carreras y aquí tendrás tu historial. Tu mejor tiempo aparecerá destacado.') : t('Todavía no tiene carreras verificadas públicas.')}</div>
           )}

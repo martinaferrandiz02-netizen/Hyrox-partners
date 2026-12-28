@@ -10,7 +10,9 @@ import { contrasenaValida, MENSAJE_REQUISITOS } from './contrasena'
 import { desbloquear, misBloqueados } from './bloqueos'
 import { useEsAdmin } from './datosModeracion'
 import { Moderacion } from './Moderacion'
+import { confirmar } from './avisos'
 import { IDIOMAS, t, useIdioma } from './i18n'
+import { Esqueleto } from './Esqueleto'
 
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
 
@@ -120,7 +122,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
 
   const abrirBloqueados = async () => { abrir('bloqueados'); setBloqueados(await misBloqueados(perfil.id)) }
   const quitarBloqueo = async (b) => {
-    if (!window.confirm(t('¿Desbloquear a {nombre}?', { nombre: b.perfil.nombre }))) return
+    if (!await confirmar({ texto: t('¿Desbloquear a {nombre}?', { nombre: b.perfil.nombre }), aceptar: t('Desbloquear') })) return
     if (await desbloquear(perfil.id, b.bloqueado)) setBloqueados(prev => prev.filter(x => x.bloqueado !== b.bloqueado))
   }
 
@@ -151,7 +153,7 @@ export function Ajustes({ perfil, setPerfil, volver, editarPerfil }) {
             <button className="btn-match" onClick={guardarTelefono}>{t('Guardar')}</button>
           </>}
           {vista === 'bloqueados' && <>
-            {bloqueados === null && <div className="ayuda-form">{t('Cargando…')}</div>}
+            {bloqueados === null && <Esqueleto filas={2} avatar />}
             {bloqueados?.length === 0 && <div className="ayuda-form">{t('No has bloqueado a nadie.')}</div>}
             {bloqueados?.map(b => (
               <div key={b.bloqueado} className="aj-fila" style={{ cursor: 'default' }}>
