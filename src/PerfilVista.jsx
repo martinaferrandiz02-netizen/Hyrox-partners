@@ -13,8 +13,8 @@ import { ProximaFila } from './Carreras'
 import { cambiarVisibilidadCarrera, hoyISO, nombreCarrera, textoFaltan, useProximas } from './datosCarreras'
 import { aSegundos, formatoParcial } from './certificado'
 import { avisar, confirmar } from './avisos'
-import { locale, t } from './i18n'
 import { Esqueleto } from './Esqueleto'
+import { locale, t } from './i18n'
 
 const iniciales = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
 const fechaCarrera = (f) => f ? new Date(f + 'T12:00:00').toLocaleDateString(locale(), { month: 'short', year: 'numeric' }) : null
@@ -145,7 +145,7 @@ export function PerfilVista({ perfil, esPropio, verCertificados = false, yoId, c
           <div className="pv-nombre">{perfil.nombre}</div>
           <div className="pv-sub"><MapPin size={14} /> {nombreCiudad(perfil.ciudad)}{perfil.club ? ` · ${perfil.club}` : ''}</div>
           <div className="pv-seguir">
-            <button onClick={() => setLista('seguidores')}>{esPropio && contadores.seguidores !== null && <strong>{contadores.seguidores} </strong>}{t('Seguidores')}</button>
+            <button onClick={() => setLista('seguidores')}>{esPropio && contadores.seguidores !== null && <strong>{contadores.seguidores} </strong>}{contadores.seguidores === 1 && esPropio ? t('Seguidor') : t('Seguidores')}</button>
             <span>·</span>
             <button onClick={() => setLista('siguiendo')}>{esPropio && contadores.siguiendo !== null && <strong>{contadores.siguiendo} </strong>}{t('Siguiendo')}</button>
           </div>

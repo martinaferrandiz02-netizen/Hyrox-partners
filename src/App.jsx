@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, ArrowUpRight, WifiOff, BadgeCheck, Check, ChevronLeft, ChevronRight, Flag, House, Inbox, MapPin, MessageCircle, Plus, Search, SlidersHorizontal, Ticket, Trophy, User, Users, X } from 'lucide-react'
+import { Activity, ArrowUpRight, Upload, WifiOff, BadgeCheck, Check, ChevronLeft, ChevronRight, Flag, House, Inbox, MapPin, MessageCircle, Plus, Search, SlidersHorizontal, Ticket, Trophy, User, Users, X } from 'lucide-react'
 import { Entrenos } from './Entrenos'
 import { NuevaProxima } from './Carreras'
 import { fechasCarrera, nombreCarrera, useBuscanPareja, useProximas } from './datosCarreras'
@@ -231,7 +231,7 @@ function Pairx({ perfil, setPerfil, empezar }) {
             pareja={pareja}
           />
         )}
-        {pantalla === 'rankings' && <Rankings perfil={perfil} ranking={ranking} />}
+        {pantalla === 'rankings' && <Rankings perfil={perfil} ranking={ranking} irAPerfil={() => irA('perfil')} />}
         {pantalla === 'perfil' && <Perfil perfil={perfil} setPerfil={setPerfil} abrirPerfil={(p) => { setPantalla('parejas'); setSubPantalla('buscar'); setChatActivo(null); setPerfilAbierto(aCandidato(p)) }} />}
         <nav className="tab-bar">
           {TABS.map(([id, nombre, Icono]) => (
@@ -270,7 +270,9 @@ export function Inicio({ pareja, yo, perfil, ranking, dejarPareja, buscarPareja,
         <div className="stats">
           <div><strong>{pos(ranking.posGrupo)}</strong><span>{t('Tu división')}</span></div>
           <div><strong>{pos(ranking.posCiudad)}</strong><span>{nombreCiudad(perfil.ciudad)}</span></div>
-          <div><strong className={ranking.topPct ? 'acento' : ''}>{ranking.topPct ? `${ranking.topPct}%` : '—'}</strong><span>{t('Top')}</span></div>
+          {ranking.topPct
+            ? <div><strong className="acento">{`${ranking.topPct}%`}</strong><span>{t('Top')}</span></div>
+            : <div><strong>{ranking.totalGrupo}</strong><span>{t('Atletas')}</span></div>}
         </div>
         {proxima && <TarjetaProxima p={proxima} />}
       </> : <>
@@ -314,7 +316,7 @@ export function PlanIA() {
   return <div className="screen"><div className="screen-title">{t('Plan de carrera')}</div></div>
 }
 
-export function Rankings({ perfil, ranking }) {
+export function Rankings({ perfil, ranking, irAPerfil }) {
   const [grupo, setGrupo] = useState(ranking.miGrupo || ranking.grupos[0] || null)
   const { enRanking, todos } = grupo ? ranking.clubsDe(grupo) : { enRanking: [], todos: [] }
   const miClub = perfil.club ? todos.find(c => c.nombre === perfil.club) : null
@@ -324,18 +326,24 @@ export function Rankings({ perfil, ranking }) {
     <div className="screen">
       <div className="screen-title">{t('Ranking')}</div>
 
-      <div className="section-label">{t('Tu mejor tiempo')}</div>
-      <div className="kpi">
-        <div className="kpi-valor tiempo">{verTiempo(ranking.miSeg)}</div>
-        {ranking.miSeg && <div className="kpi-etiqueta"><span className="fila-sub">{nombreGrupo(ranking.miGrupo)}</span></div>}
-      </div>
-      {ranking.miSeg ? (
+      {ranking.miSeg ? <>
+        <div className="section-label">{t('Tu mejor tiempo')}</div>
+        <div className="kpi">
+          <div className="kpi-valor tiempo">{verTiempo(ranking.miSeg)}</div>
+          <div className="kpi-etiqueta"><span className="fila-sub">{nombreGrupo(ranking.miGrupo)}</span></div>
+        </div>
         <div className="stats">
           <div><strong>{pos(ranking.posCiudad)}</strong><span>{nombreCiudad(perfil.ciudad)}</span></div>
           <div><strong>{pos(ranking.posClub)}</strong><span>{perfil.club || t('Tu club')}</span></div>
           <div><strong className="acento">{pos(ranking.posGrupo)}</strong><span>{t('de {n}', { n: ranking.totalGrupo })}</span></div>
         </div>
-      ) : <div className="pareja-vacia">{t('Sube tu certificado en Perfil y, cuando esté verificado, entrarás en el ranking.')}</div>}
+      </> : (
+        <button type="button" className="aviso-verificar separado" onClick={irAPerfil}>
+          <Upload size={20} />
+          <span><strong>{t('Entra en el ranking')}</strong><span>{t('Sube tu certificado en Perfil y, cuando esté verificado, entrarás en el ranking.')}</span></span>
+          <ChevronRight size={18} />
+        </button>
+      )}
 
       <div className="section-label">{t('Ranking de clubs')}</div>
       {ranking.grupos.length > 0 && (

@@ -693,3 +693,4 @@ button.fila:active:not(:disabled), .fila.tocable:active { background: var(--surf
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.aviso-verificar.separado { margin-top: 18px; }
